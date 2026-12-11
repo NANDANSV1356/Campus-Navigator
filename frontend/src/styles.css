@@ -1,0 +1,83 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5fb; color: #1a2233; }
+button { cursor: pointer; font: inherit; }
+input, select, textarea { font: inherit; padding: 9px 11px; border: 1px solid #b6c2d9; border-radius: 8px; width: 100%; background: #fff; }
+label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0; }
+label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; background: #0b3c6d; color: #fff; padding: 14px 22px; }
+.brand { font-size: 21px; font-weight: 700; }
+.brand span { font-size: 13px; font-weight: 400; opacity: .85; margin-left: 8px; }
+.userbox { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.userbox button { background: #fff; color: #0b3c6d; border: 0; border-radius: 8px; padding: 7px 14px; font-weight: 600; }
+.navbar { display: flex; flex-wrap: wrap; gap: 8px; background: #fff; padding: 10px 22px; box-shadow: 0 1px 6px rgba(11,60,109,.12); }
+.navbtn { border: 1px solid #b6c2d9; background: #fff; border-radius: 999px; padding: 7px 15px; }
+.navbtn.active { background: #0b3c6d; color: #fff; border-color: #0b3c6d; }
+.container { max-width: 1080px; margin: 0 auto; padding: 22px 16px 40px; }
+.footer { text-align: center; color: #5b6b85; font-size: 13px; padding: 18px; }
+
+.card { background: #fff; border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 10px rgba(11,60,109,.08); margin-bottom: 18px; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.login-card { width: 430px; max-width: 100%; }
+.login-card h1 { margin-top: 0; color: #0b3c6d; }
+.tabs { display: flex; gap: 8px; margin: 14px 0 4px; }
+.tab { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #b6c2d9; background: #fff; }
+.tab.active { background: #0b3c6d; color: #fff; }
+.primary { background: #1971c2; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; }
+.primary:hover { background: #14619f; }
+.primary:disabled { opacity: .5; cursor: default; }
+.w100 { width: 100%; margin-top: 8px; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px) { .row3 { grid-template-columns: 1fr; } }
+.muted { color: #5b6b85; }
+.small { font-size: 13px; }
+.error { color: #c92a2a; font-weight: 600; }
+.linkbtn { background: none; border: 0; color: #1971c2; font-weight: 600; padding: 0; }
+
+.quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+.quick-links button { background: #0b3c6d; color: #fff; border: 0; border-radius: 12px; padding: 18px; font-size: 16px; font-weight: 600; }
+.notice { border-left: 5px solid #f08c00; }
+.search-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 14px; }
+.search-row > * { flex: 1; min-width: 170px; }
+.search-row label { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; }
+.loc-card { border: 1px solid #dde5f2; border-radius: 12px; padding: 14px 16px; }
+.loc-card h4 { margin: 0 0 6px; }
+.badge { display: inline-block; background: #e7f0fb; color: #0b3c6d; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+.status-Open, .status-Available { background: #d3f9d8; color: #2b8a3e; }
+.status-Closed { background: #ffe3e3; color: #c92a2a; }
+.status-In-Use { background: #ffec99; color: #925e00; }
+
+.campus-map { width: 100%; height: auto; background: #dce8c8; border-radius: 14px; border: 1px solid #b8cc9e; }
+.map-bg { fill: #dce8c8; }
+.map-label { font-size: 15px; font-weight: 600; fill: #1a2233; paint-order: stroke; stroke: #ffffff; stroke-width: 5; stroke-linejoin: round; }
+.zone-label { font-size: 16px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.badge-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; fill: #ffffff; }
+.route-summary { background: #fff4e6; border: 1px solid #ffd8a8; border-radius: 10px; padding: 12px 14px; }
+
+.demo-badge { display: inline-block; background: #f08c00; color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.topbar { flex-wrap: wrap; gap: 10px; }
+.success { color: #2b8a3e; font-weight: 600; }
+.steps { margin: 8px 0 2px; padding-left: 22px; }
+.steps li { margin: 3px 0; }
+.legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: middle; }
+.portal-chip { background: #e7f0fb; color: #0b3c6d; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.notif-badge { display: inline-block; background: #c92a2a; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+.notif-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.notif-head h2 { margin-top: 0; }
+.post-cta { border-left: 6px solid #1971c2; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f2; }
+.ann-card { border: 1px solid #dde5f2; border-left: 5px solid #1971c2; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; }
+.library-card { border-left: 6px solid #2b8a3e; }
+textarea { resize: vertical; }
+
+/* Hackathon Visitors site (#/hackathon) — no login. */
+.visitor-hero h1 { margin-top: 0; color: #0b3c6d; }
+.venue-card { border: 1px solid #dde5f2; border-left: 6px solid #5b3fb8; border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+.venue-card h3 { margin: 0 0 6px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.place-chip { border: 1px solid #b6c2d9; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.place-chip:hover { border-color: #0b3c6d; }
+.place-chip span { font-weight: 400; color: #5b6b85; margin-left: 6px; }
