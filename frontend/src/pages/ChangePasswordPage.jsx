@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, storeSession } from '../api.js'
+import PasswordInput from '../components/PasswordInput.jsx'
 
 // First-login gate: seeded accounts start with a temporary password
 // (students: their USN; faculty: a temp password from the admin). The
@@ -12,6 +13,9 @@ export default function ChangePasswordPage({ user, onDone, onLogout }) {
   const [busy, setBusy] = useState(false)
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const pwField = (key, label) => (
+    <label>{label}<PasswordInput required value={form[key]} onChange={set(key)} /></label>
+  )
 
   async function submit(e) {
     e.preventDefault()
@@ -42,9 +46,9 @@ export default function ChangePasswordPage({ user, onDone, onLogout }) {
           only as a secure hash.
         </p>
         <form onSubmit={submit}>
-          <label>Current (temporary) password<input required type="password" value={form.current} onChange={set('current')} /></label>
-          <label>New password (8+ characters)<input required type="password" value={form.next} onChange={set('next')} /></label>
-          <label>Confirm new password<input required type="password" value={form.confirm} onChange={set('confirm')} /></label>
+          {pwField('current', 'Current (temporary) password')}
+          {pwField('next', 'New password (8+ characters)')}
+          {pwField('confirm', 'Confirm new password')}
           {error && <p className="error">{error}</p>}
           <button className="primary w100" type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Set password and continue'}</button>
         </form>

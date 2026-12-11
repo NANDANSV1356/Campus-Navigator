@@ -237,7 +237,17 @@ Note: while a student is logged in, the frontend **polls this endpoint
 every 30 seconds** to update the "new notifications" badge — keep it
 cheap (it is a single indexed query over announcements).
 
-### 12. `GET /api/spaces`
+### 12. `GET /api/hackathon` · `POST /api/hackathon/venue`
+
+Public read: where the hackathon takes place. Response:
+`{ "location_id": 12, "location_name": "Sports Complex", "note": null,
+"status": ..., "opening_hours": ..., "description": ... }`.
+A professor sets it from the teacher site:
+`POST /api/hackathon/venue { "location_id": 15, "note": "Sat 9 AM" }`
+(faculty token required; students get 403). The Hackathon Visitors
+page routes visitors to this venue — they only pick a starting point.
+
+### 13. `GET /api/spaces`
 
 All locations whose `type` is one of `library, seminar_hall,
 interactive_classroom, laboratory, facility`, ordered by `name`.

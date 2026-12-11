@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, clearSession, storeSession } from '../api.js'
 import { PORTALS, portalFromHash, portalMismatchMessage, roleMatchesPortal } from '../portals.js'
 import DemoBadge from '../components/DemoBadge.jsx'
+import PasswordInput from '../components/PasswordInput.jsx'
 
 // Entry flow (no registration anywhere — accounts are pre-created):
 //  1. The PUBLIC entry (http://localhost:5173) shows ONLY the Student
@@ -33,6 +34,13 @@ export default function LoginPage({ onLogin }) {
   }, [])
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  // USNs are uppercase: while typing a USN (no '@'), show it in caps so
+  // lowercase entry still logs in. Emails stay exactly as typed.
+  const setIdent = (e) => {
+    const v = e.target.value
+    setForm({ ...form, email: v.includes('@') ? v : v.toUpperCase() })
+  }
 
   // Teacher login card only: go back to the public Student Site.
   // Clears the hash WITHOUT reloading; no element anywhere else in the
@@ -76,8 +84,8 @@ export default function LoginPage({ onLogin }) {
         <p className="muted">Campus Navigator — {p.siteName}, VVCE</p>
         <DemoBadge />
         <form onSubmit={submit}>
-          <label>Email / USN<input required type="text" value={form.email} onChange={set('email')} placeholder="4VV24CI114 or you@vvce.ac.in" /></label>
-          <label>Password<input required type="password" value={form.password} onChange={set('password')} /></label>
+          <label>Email / USN<input required type="text" value={form.email} onChange={setIdent} placeholder="4VV24CI114 or you@vvce.ac.in" autoCapitalize="characters" /></label>
+          <label>Password<PasswordInput required value={form.password} onChange={set('password')} /></label>
           {error && <p className="error">{error}</p>}
           <button className="primary w100" type="submit" disabled={busy}>{busy ? 'Please wait…' : p.loginButton}</button>
         </form>

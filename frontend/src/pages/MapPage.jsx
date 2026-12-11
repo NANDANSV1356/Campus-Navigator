@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 
-export default function MapPage({ presetDestination }) {
+export default function MapPage({ presetDestination, lockDestination }) {
   const [locations, setLocations] = useState([])
   const [fromId, setFromId] = useState('')
   const [toId, setToId] = useState('')
@@ -15,8 +15,11 @@ export default function MapPage({ presetDestination }) {
       setLocations(locs)
       const gate = locs.find((l) => l.name === 'Main Gate')
       const startId = gate ? String(gate.id) : String(locs[0]?.id ?? '')
-      setFromId((prev) => prev || startId)
-      if (presetDestination) setToId(String(presetDestination))
+      // Locked destination (hackathon visitors): the visitor picks only
+      // the starting point, so From starts empty on purpose.
+      if (!lockDestination) setFromId((prev) => prev || startId)
+      if (lockDestination) setToId(String(lockDestination))
+      else if (presetDestination) setToId(String(presetDestination))
       else setToId((prev) => {
         if (prev && prev !== startId) return prev
         // Default destination must differ from the start: prefer the AI & ML
@@ -30,8 +33,9 @@ export default function MapPage({ presetDestination }) {
   }, [])
 
   useEffect(() => {
-    if (presetDestination) setToId(String(presetDestination))
-  }, [presetDestination])
+    if (lockDestination) setToId(String(lockDestination))
+    else if (presetDestination) setToId(String(presetDestination))
+  }, [presetDestination, lockDestination])
 
   async function findRoute(f = fromId, t = toId) {
     if (!f || !t) return
@@ -173,22 +177,31 @@ export default function MapPage({ presetDestination }) {
   return (
     <div className="card">
       <h2>🗺️ Campus Map &amp; Route Finding</h2>
-      <p className="muted">Pick a starting point and destination — the shortest route is calculated with Dijkstra's algorithm.</p>
+      <p className="muted">{lockDestination
+        ? 'Just pick your starting point — the route to the destination is calculated with Dijkstra\'s algorithm.'
+        : 'Pick a starting point and destination — the shortest route is calculated with Dijkstra\'s algorithm.'}</p>
       <div className="search-row">
-        <label>From
+        <label>{lockDestination ? 'Your starting point' : 'From'}
           <select value={fromId} onChange={(e) => { setFromId(e.target.value); setRoute(null) }}>
+            {lockDestination && <option value="">Select your starting point</option>}
             {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
         </label>
-        <label>To
-          <select value={toId} onChange={(e) => { setToId(e.target.value); setRoute(null) }}>
-            {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
-        </label>
+        {lockDestination ? (
+          <label>Destination
+            <input value={locations.find((l) => String(l.id) === String(lockDestination))?.name || ''} disabled />
+          </label>
+        ) : (
+          <label>To
+            <select value={toId} onChange={(e) => { setToId(e.target.value); setRoute(null) }}>
+              {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </label>
+        )}
         <button className="primary" onClick={() => findRoute()} disabled={!fromId || !toId || samePlace || busy}>
           {busy ? 'Finding…' : 'Find route'}
         </button>
-        <button className="navbtn" onClick={swap} disabled={!fromId || !toId} title="Swap start and destination">⇄ Swap</button>
+        {!lockDestination && <button className="navbtn" onClick={swap} disabled={!fromId || !toId} title="Swap start and destination">⇄ Swap</button>}
       </div>
       {samePlace && <p className="error">Starting point and destination can&apos;t be the same — please pick two different places.</p>}
       {error && <p className="error">{error}</p>}
@@ -360,7 +373,7 @@ export default function MapPage({ presetDestination }) {
           const isFrom = i === 0
           const isTo = i === route.path.length - 1
           return (
-            <g key={p.id} onClick={() => { if (String(p.id) !== String(fromId)) { setToId(String(p.id)); setRoute(null) } }} style={{ cursor: 'pointer' }}>
+            <g key={p.id} onClick={() => { if (!lockDestination && String(p.id) !== String(fromId)) { setToId(String(p.id)); setRoute(null) } }} style={{ cursor: lockDestination ? 'default' : 'pointer' }}>
               <title>{p.name}{p.building ? ` — ${p.building}` : ''}{p.floor ? `, ${p.floor}` : ''}</title>
               <circle cx={p.x_coord} cy={p.y_coord} r={14}
                 fill={isTo ? '#e8590c' : isFrom ? '#2b8a3e' : '#1971c2'}

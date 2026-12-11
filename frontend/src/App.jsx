@@ -30,7 +30,7 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 const STUDENT_NAV = [
   ['dashboard', '🏠 Dashboard'],
   ['map', '🗺️ Map & Route'],
-  ['timetable', '🧪 Lab Timetable'],
+  ['timetable', '🗓️ Timetable'],
   ['announcements', '📢 Announcements'],
   ['notifications', '🔔 Notifications'],
   ['spaces', '🏛️ Spaces & Library'],
@@ -39,7 +39,7 @@ const STUDENT_NAV = [
 const TEACHER_NAV = [
   ['dashboard', '🏠 Dashboard'],
   ['map', '🗺️ Map & Route'],
-  ['timetable', '🧪 Lab Timetable'],
+  ['timetable', '🗓️ Timetable'],
   ['announcements', '📢 Announcements'],
   ['spaces', '🏛️ Spaces & Library'],
   ['notifications', '📋 My Announcements'],

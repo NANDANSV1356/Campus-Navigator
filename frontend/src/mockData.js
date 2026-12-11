@@ -312,6 +312,8 @@ export const MOCK_TIMETABLE = [
 // Sample announcements (confirm/replace with real ones) — all target
 // 5 / B / AI-ML, posted by Dr. Pramila R M. created_at staggered so
 // newest-first ordering matches the backend (created_at DESC).
+export const MOCK_HACKATHON = { location_id: 12, note: null }
+
 export const MOCK_CR_EMAILS = [
   { semester: 3, section: 'A', branch: 'AI/ML', email: 'vvce24cseaiml0142@vvce.ac.in' },
   { semester: 3, section: 'A', branch: 'AI/ML', email: 'vvce24cseaiml0132@vvce.ac.in' },

@@ -106,6 +106,18 @@ CREATE TABLE IF NOT EXISTS class_crs (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
+-- Where the hackathon takes place (single row, id=1; set by a professor
+-- from the teacher site; the public visitors page reads it).
+CREATE TABLE IF NOT EXISTS hackathon_venue (
+    id          INT NOT NULL,
+    location_id INT NOT NULL,
+    note        VARCHAR(300) NULL,
+    updated_by  INT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_hack_loc  FOREIGN KEY (location_id) REFERENCES locations (id),
+    CONSTRAINT fk_hack_user FOREIGN KEY (updated_by)  REFERENCES users (id)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS announcements (
     id          INT NOT NULL AUTO_INCREMENT,
     faculty_id  INT NOT NULL,

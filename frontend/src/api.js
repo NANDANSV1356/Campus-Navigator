@@ -158,6 +158,19 @@ export const api = {
       () => mock.login(email, password),
     ),
 
+  // Hackathon venue: public read; professors set it from the teacher site.
+  getHackathon: () =>
+    dispatch(
+      () => request('/api/hackathon'),
+      () => mock.getHackathon(),
+    ),
+
+  setHackathonVenue: (locationId, note) =>
+    dispatch(
+      () => request('/api/hackathon/venue', { method: 'POST', body: JSON.stringify({ location_id: locationId, note }) }),
+      () => mock.setHackathonVenue(getToken(), locationId, note),
+    ),
+
   // First-login reset: the backend stores only a PBKDF2 hash of the new
   // password and returns the user with a fresh token.
   changePassword: (currentPassword, newPassword) =>

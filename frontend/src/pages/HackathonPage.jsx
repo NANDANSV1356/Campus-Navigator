@@ -13,7 +13,6 @@ import DemoBadge from '../components/DemoBadge.jsx'
 // Places are found by name (like MapPage finds Main Gate); a place that
 // is missing from the data simply does not get a chip — nothing crashes.
 const PLACES = [
-  { name: 'Sports Complex', emoji: '🏆', note: 'Hackathon venue' },
   { name: 'Food Court', emoji: '🍽️', note: 'Food' },
   { name: 'New Mangalore Canteen', emoji: '☕', note: 'Canteen' },
   { name: 'Healthcare Centre', emoji: '🏥', note: 'First aid' },
@@ -30,12 +29,18 @@ const INFO_PLACES = ['Food Court', 'New Mangalore Canteen', 'Healthcare Centre',
 
 export default function HackathonPage() {
   const [locations, setLocations] = useState([])
+  const [venueInfo, setVenueInfo] = useState(null)
   const [destination, setDestination] = useState(null)
   const [navKey, setNavKey] = useState(0)
   const mapRef = useRef(null)
 
   useEffect(() => {
     api.locations().then(setLocations).catch(() => {})
+    // The venue is set by a professor from the teacher site.
+    api.getHackathon().then((v) => {
+      setVenueInfo(v)
+      if (v?.location_id) setDestination(String(v.location_id))
+    }).catch(() => {})
   }, [])
 
   function byName(name) {
@@ -51,8 +56,13 @@ export default function HackathonPage() {
     mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const venue = byName('Sports Complex')
-  const chips = PLACES.map((p) => ({ ...p, loc: byName(p.name) })).filter((p) => p.loc)
+  const venue = venueInfo?.location_id
+    ? locations.find((l) => l.id === venueInfo.location_id) || byName('Sports Complex')
+    : byName('Sports Complex')
+  const chips = [
+    ...(venue ? [{ name: venue.name, emoji: '🏆', note: 'Hackathon venue', loc: venue }] : []),
+    ...PLACES.map((p) => ({ ...p, loc: byName(p.name) })).filter((p) => p.loc && p.loc.id !== venue?.id),
+  ]
   const infoCards = INFO_PLACES.map(byName).filter(Boolean)
 
   return (
@@ -74,6 +84,7 @@ export default function HackathonPage() {
           {venue && (
             <div className="venue-card">
               <h3>📍 Venue: {venue.name}</h3>
+              {venueInfo?.note && <p>{venueInfo.note}</p>}
               {venue.description && <p className="muted">{venue.description}</p>}
               <p>
                 {venue.status && <span className={`badge status-${venue.status}`}>{venue.status}</span>}
@@ -82,6 +93,7 @@ export default function HackathonPage() {
               <button className="primary" onClick={() => goTo(venue.id)}>
                 Show the route →
               </button>
+              <p className="muted small">On the map, just pick your starting point — the route to the venue draws itself.</p>
             </div>
           )}
           {chips.length > 0 && (
@@ -94,13 +106,13 @@ export default function HackathonPage() {
                   </button>
                 ))}
               </div>
-              <p className="muted small">Tap a place — the map below draws the walking route to it. You can change the starting point on the map.</p>
+              <p className="muted small">Tap a place, then pick your starting point on the map — the walking route draws to that place.</p>
             </>
           )}
         </div>
 
         <div ref={mapRef}>
-          <MapPage key={navKey} presetDestination={destination} />
+          <MapPage key={navKey} lockDestination={destination} />
         </div>
 
         {infoCards.length > 0 && (

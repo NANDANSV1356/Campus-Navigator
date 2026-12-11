@@ -156,7 +156,15 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
         user = (db.query(models.User)
                 .filter(func.upper(models.User.usn) == ident.upper())
                 .first())
-    if not user or not verify_password(data.password, user.password_hash):
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email/USN or password")
+    password_ok = verify_password(data.password, user.password_hash)
+    if not password_ok and user.usn and (data.password or "").upper() == user.usn.upper():
+        # Temp password is still the USN: accept it in any letter case,
+        # so typing the USN in lowercase still logs in. After the
+        # first-login reset, the personal password stays case-sensitive.
+        password_ok = verify_password(user.usn, user.password_hash)
+    if not password_ok:
         raise HTTPException(status_code=401, detail="Invalid email/USN or password")
     user.auth_token = new_token()
     db.commit()
@@ -180,7 +188,10 @@ def change_password(data: ChangePasswordIn,
     """First-login reset (and any later change): verify the current
     password, store the NEW password only as a PBKDF2 hash, clear the
     must-change flag, and rotate the session token."""
-    if not verify_password(data.current_password, user.password_hash):
+    current_ok = verify_password(data.current_password, user.password_hash)
+    if not current_ok and user.usn and (data.current_password or "").upper() == user.usn.upper():
+        current_ok = verify_password(user.usn, user.password_hash)
+    if not current_ok:
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     new = data.new_password or ""
     if len(new) < 8:
@@ -423,3 +434,48 @@ def spaces(db: Session = Depends(get_db)):
         ["library", "seminar_hall", "interactive_classroom", "laboratory", "facility"]
     )).order_by(models.Location.name).all()
     return [location_out(loc) for loc in rows]
+
+
+# ------------------------- hackathon venue -------------------------
+def hackathon_out(db: Session):
+    row = db.query(models.HackathonVenue).filter(models.HackathonVenue.id == 1).first()
+    if not row or not row.location:
+        return {"location_id": None, "location_name": None, "note": None,
+                "status": None, "opening_hours": None, "description": None}
+    loc = row.location
+    return {"location_id": loc.id, "location_name": loc.name, "note": row.note,
+            "status": loc.status, "opening_hours": loc.opening_hours,
+            "description": loc.description}
+
+
+@app.get("/api/hackathon")
+def get_hackathon(db: Session = Depends(get_db)):
+    """Public: where the hackathon takes place (set by a professor)."""
+    return hackathon_out(db)
+
+
+class HackathonVenueIn(BaseModel):
+    location_id: int
+    note: str | None = None
+
+
+@app.post("/api/hackathon/venue")
+def set_hackathon_venue(data: HackathonVenueIn,
+                        user: models.User = Depends(get_current_user),
+                        db: Session = Depends(get_db)):
+    if user.role != "faculty":
+        raise HTTPException(status_code=403, detail="Only faculty can set the hackathon venue")
+    loc = db.query(models.Location).filter(models.Location.id == data.location_id).first()
+    if not loc:
+        raise HTTPException(status_code=400, detail="location_id does not exist")
+    row = db.query(models.HackathonVenue).filter(models.HackathonVenue.id == 1).first()
+    if row:
+        row.location_id = loc.id
+        row.note = (data.note or "").strip() or None
+        row.updated_by = user.id
+    else:
+        db.add(models.HackathonVenue(id=1, location_id=loc.id,
+                                     note=(data.note or "").strip() or None,
+                                     updated_by=user.id))
+    db.commit()
+    return hackathon_out(db)

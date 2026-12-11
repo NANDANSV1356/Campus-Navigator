@@ -776,6 +776,13 @@ for title, msg, typ, loc_id in ANNOUNCEMENT_DATA:
                                semester=5, section="B", branch="AI/ML",
                                location_id=by_id[loc_id].id if loc_id else None))
 db.commit()
+
+# Default hackathon venue: Sports Complex (a professor can change it
+# from the teacher site; the visitors page reads this row).
+sports = db.query(models.Location).filter(models.Location.name == "Sports Complex").first()
+if sports:
+    db.add(models.HackathonVenue(id=1, location_id=sports.id, note=None))
+    db.commit()
 db.close()
 print(f"Seed complete: {len(LOCATION_DATA)} locations, {len(EDGE_DATA)} edges, "
       f"{len(TIMETABLE_DATA)} timetable rows, {len(ANNOUNCEMENT_DATA)} announcements, {len(USER_DATA)} users, {len(CR_DATA)} class CRs.")

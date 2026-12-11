@@ -104,3 +104,20 @@ class ClassCR(Base):
     branch = Column(String(50), nullable=False, default="AI/ML")
     email = Column(String(150), nullable=False)
     name = Column(String(120), nullable=True)
+
+
+class HackathonVenue(Base):
+    """Where the hackathon takes place (single row, id=1).
+
+    A professor sets the venue location (+ optional note) from the
+    teacher site; the public Hackathon Visitors page reads it and
+    routes visitors there — they only choose their starting point.
+    """
+    __tablename__ = "hackathon_venue"
+
+    id = Column(Integer, primary_key=True)
+    location_id = Column(Integer, ForeignKey("locations.id"), nullable=False)
+    note = Column(String(300), nullable=True)
+    updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+    location = relationship("Location")

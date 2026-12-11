@@ -49,6 +49,64 @@ function LocationSearch({ navigateToMap }) {
   )
 }
 
+// Teacher-only: set where the hackathon takes place. The public
+// Hackathon Visitors page reads this and routes visitors to the venue;
+// they only pick their starting point.
+function HackathonVenueCard() {
+  const [locations, setLocations] = useState([])
+  const [venue, setVenue] = useState(null)
+  const [locId, setLocId] = useState('')
+  const [note, setNote] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    api.locations().then(setLocations).catch(() => {})
+    api.getHackathon().then((v) => {
+      setVenue(v)
+      if (v?.location_id) { setLocId(String(v.location_id)); setNote(v.note || '') }
+    }).catch(() => {})
+  }, [])
+
+  async function save(e) {
+    e.preventDefault()
+    setMsg('')
+    setBusy(true)
+    try {
+      const v = await api.setHackathonVenue(Number(locId), note)
+      setVenue(v)
+      setMsg(`✅ Hackathon venue set to ${v.location_name}. Visitors see it on the Hackathon page.`)
+    } catch (err) {
+      setMsg(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="card">
+      <h3>🏆 Hackathon venue</h3>
+      <p className="muted">Choose where the hackathon takes place. On the visitors page, students and guests just pick their starting point and get the route here.</p>
+      {venue?.location_name && <p>Current venue: <strong>{venue.location_name}</strong>{venue.note ? ` — ${venue.note}` : ''}</p>}
+      <form onSubmit={save}>
+        <div className="search-row">
+          <label>Venue place
+            <select required value={locId} onChange={(e) => setLocId(e.target.value)}>
+              <option value="">Select a place</option>
+              {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </label>
+          <label>Note for visitors (optional)
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Sat 9 AM – Sun 9 AM, bring ID card" />
+          </label>
+          <button className="primary" type="submit" disabled={busy || !locId}>{busy ? 'Saving…' : 'Set venue'}</button>
+        </div>
+      </form>
+      {msg && <p className="small">{msg}</p>}
+    </div>
+  )
+}
+
 export default function Dashboard({ user, go, navigateToMap }) {
   const [notifications, setNotifications] = useState([])
 
@@ -59,7 +117,7 @@ export default function Dashboard({ user, go, navigateToMap }) {
   const quickLinks = (
     <div className="quick-links">
       <button onClick={() => go('map')}>🗺️ Campus Map &amp; Route</button>
-      <button onClick={() => go('timetable')}>🧪 Lab Timetable</button>
+      <button onClick={() => go('timetable')}>🗓️ Timetable</button>
       <button onClick={() => go('announcements')}>📢 Announcements</button>
       <button onClick={() => go('spaces')}>🏛️ Spaces &amp; Library</button>
     </div>
@@ -77,6 +135,8 @@ export default function Dashboard({ user, go, navigateToMap }) {
           <p>Send an extra-class notice, a cancellation or a room change directly to a class group — no WhatsApp needed.</p>
           <button className="primary" onClick={() => go('announcements')}>Post an announcement →</button>
         </div>
+
+        <HackathonVenueCard />
 
         {quickLinks}
 

@@ -8,7 +8,7 @@
 // portals, matching API_CONTRACT.md.
 // This module has no browser imports, so it can be tested from Node.
 
-import { MOCK_ANNOUNCEMENTS, MOCK_CR_EMAILS, MOCK_EDGES, MOCK_LOCATIONS, MOCK_TIMETABLE, MOCK_USERS, SPACE_TYPES } from './mockData.js'
+import { MOCK_ANNOUNCEMENTS, MOCK_CR_EMAILS, MOCK_EDGES, MOCK_HACKATHON, MOCK_LOCATIONS, MOCK_TIMETABLE, MOCK_USERS, SPACE_TYPES } from './mockData.js'
 import { findRoute } from './route.js'
 
 const clone = (x) => JSON.parse(JSON.stringify(x))
@@ -43,6 +43,7 @@ function userOut(u, token) {
 export function createMockStore() {
   const users = clone(MOCK_USERS) // includes `password` (mock-only, never returned)
   const announcements = clone(MOCK_ANNOUNCEMENTS)
+  const hackathon = { ...MOCK_HACKATHON }
   const locations = clone(MOCK_LOCATIONS)
   let nextAnnouncementId = Math.max(...announcements.map((a) => a.id)) + 1
 
@@ -57,7 +58,10 @@ export function createMockStore() {
       const ident = String(email || '').trim()
       const u = users.find((x) => x.email.toLowerCase() === ident.toLowerCase()
         || (x.usn && x.usn.toUpperCase() === ident.toUpperCase()))
-      if (!u || u.password !== password) throw new Error('Invalid email/USN or password')
+      // Temp password is still the USN: accept it in any letter case.
+      const usnTempOk = u && u.usn && u.password === u.usn
+        && String(password || '').toUpperCase() === u.usn.toUpperCase()
+      if (!u || (u.password !== password && !usnTempOk)) throw new Error('Invalid email/USN or password')
       return userOut(u, `mock-token-${u.id}`)
     },
 
@@ -67,10 +71,30 @@ export function createMockStore() {
       return userOut(u)
     },
 
+    getHackathon() {
+      const loc = locations.find((l) => l.id === hackathon.location_id)
+      if (!loc) return { location_id: null, location_name: null, note: null, status: null, opening_hours: null, description: null }
+      return { location_id: loc.id, location_name: loc.name, note: hackathon.note,
+        status: loc.status, opening_hours: loc.opening_hours, description: loc.description }
+    },
+
+    setHackathonVenue(token, locationId, note) {
+      const u = userByToken(token)
+      if (!u) throw new Error('Login required')
+      if (u.role !== 'faculty') throw new Error('Only faculty can set the hackathon venue')
+      const loc = locations.find((l) => l.id === Number(locationId))
+      if (!loc) throw new Error('location_id does not exist')
+      hackathon.location_id = loc.id
+      hackathon.note = String(note || '').trim() || null
+      return this.getHackathon()
+    },
+
     changePassword(token, currentPassword, newPassword) {
       const u = userByToken(token)
       if (!u) throw new Error('Login required')
-      if (u.password !== currentPassword) throw new Error('Current password is incorrect')
+      const usnTempOk = u.usn && u.password === u.usn
+        && String(currentPassword || '').toUpperCase() === u.usn.toUpperCase()
+      if (u.password !== currentPassword && !usnTempOk) throw new Error('Current password is incorrect')
       const next = String(newPassword || '')
       if (next.length < 8) throw new Error('New password must be at least 8 characters')
       if (next === currentPassword) throw new Error('New password must be different from the current password')
