@@ -84,21 +84,21 @@ export default function MapPage({ presetDestination, lockDestination }) {
   // drawn shape differs. Diamonds were verified to contain every pin of
   // their building.
   const BLOCK_STYLE = {
-    'A Block': { fill: '#c92a2a', label: 'A-BLOCK', shape: 'diamond' },
-    'EC Block': { fill: '#c92a2a', label: 'C-BLOCK', shape: 'diamond' },
-    'CSE and AI & ML Block': { fill: '#4a2320', label: 'M-BLOCK', label2: 'M-ANNEX', shape: 'bar', splitAfterFirstRow: true },
-    'Basic Science Block': { fill: '#2b8a3e', label: 'G-BLOCK', shape: 'vbar' },
-    'CAED, NCC and NSS Block': { fill: '#7a5c2e', label: 'H-BLOCK', shape: 'bar' },
-    'Civil Block': { fill: '#c92a2a', label: 'B-BLOCK', shape: 'diamond' },
-    'Mechanical Block': { fill: '#1c7ed6', label: 'D-BLOCK', shape: 'bar' },
+    'A Block': { fill: '#315a7d', label: 'A-BLOCK', shape: 'diamond' },
+    'EC Block': { fill: '#315a7d', label: 'C-BLOCK', shape: 'diamond' },
+    'CSE and AI & ML Block': { fill: '#173f63', label: 'M-BLOCK', label2: 'M-ANNEX', shape: 'bar', splitAfterFirstRow: true },
+    'Basic Science Block': { fill: '#4f7a67', label: 'G-BLOCK', shape: 'vbar' },
+    'CAED, NCC and NSS Block': { fill: '#7a6a4f', label: 'H-BLOCK', shape: 'bar' },
+    'Civil Block': { fill: '#315a7d', label: 'B-BLOCK', shape: 'diamond' },
+    'Mechanical Block': { fill: '#496f8f', label: 'D-BLOCK', shape: 'bar' },
   }
   // Landmark bars, placed like the board: Sports is a purple bar above its
   // pin, Auditorium a vertical maroon bar left of D, Food Court a small
   // vertical green bar. dx/dy move the bar centre away from the pin.
   const LANDMARKS = {
-    'Sports Complex': { fill: '#5b3fb8', label: 'SPORTS COMPLEX', lines: ['SPORTS', 'COMPLEX'], w: 158, h: 36, dx: -17, dy: -37, shape: 'bar' },
-    'Sahukar Chennaiah Auditorium': { fill: '#4a2320', label: 'AUDITORIUM', w: 30, h: 122, dx: -82, dy: -55, shape: 'vbar' },
-    'Food Court': { fill: '#2b8a3e', label: 'FOOD COURT', w: 26, h: 90, dx: 10, dy: 0, shape: 'vbar' },
+    'Sports Complex': { fill: '#5c6f82', label: 'SPORTS COMPLEX', lines: ['SPORTS', 'COMPLEX'], w: 158, h: 36, dx: -17, dy: -37, shape: 'bar' },
+    'Sahukar Chennaiah Auditorium': { fill: '#6b4a4a', label: 'AUDITORIUM', w: 30, h: 122, dx: -82, dy: -55, shape: 'vbar' },
+    'Food Court': { fill: '#5f7f63', label: 'FOOD COURT', w: 26, h: 90, dx: 10, dy: 0, shape: 'vbar' },
   }
   const zones = (() => {
     const byBuilding = new Map()
@@ -175,8 +175,9 @@ export default function MapPage({ presetDestination, lockDestination }) {
     .map((l) => ({ ...l, ...LANDMARKS[l.name] }))
 
   return (
-    <div className="card">
-      <h2>🗺️ Campus Map &amp; Route Finding</h2>
+    <div className="card map-card">
+      <p className="panel-eyebrow">VVCE Campus</p>
+      <h2>Campus Map &amp; Route Finder</h2>
       <p className="muted">{lockDestination
         ? 'Just pick your starting point — the route to the destination is calculated with Dijkstra\'s algorithm.'
         : 'Pick a starting point and destination — the shortest route is calculated with Dijkstra\'s algorithm.'}</p>
@@ -221,6 +222,13 @@ export default function MapPage({ presetDestination, lockDestination }) {
         </div>
       )}
 
+      <div className="map-legend" aria-label="Map legend">
+        <span><i className="legend-building" /> Academic block</span>
+        <span><i className="legend-road" /> Road</span>
+        <span><i className="legend-route" /> Walking route</span>
+        <span><i className="legend-start" /> Start</span>
+        <span><i className="legend-destination" /> Destination</span>
+      </div>
       <svg viewBox="0 0 1000 600" className="campus-map" role="img" aria-label="VVCE campus map">
         <rect x="0" y="0" width="1000" height="600" rx="16" className="map-bg" />
         {/* Direction Map board replica, matched to the board photo: the
@@ -229,51 +237,51 @@ export default function MapPage({ presetDestination, lockDestination }) {
             Decorative only — routing uses the data. All positions verified
             pin- and zone-clear. */}
         <polygon points="250,40 900,40 900,100 990,100 990,560 700,560 700,592 380,592 380,560 278,560 278,520 10,520 10,280 250,280"
-          fill="#eec39e" stroke="#d9a679" strokeWidth="2.5" strokeLinejoin="round" opacity="0.9" />
+          fill="#f4f1e8" stroke="#c8c0ae" strokeWidth="2.5" strokeLinejoin="round" opacity="0.9" />
         {/* Lighter inner panel behind the M / Sports / H stack, like the
             board's raised panel inside the loop road. */}
-        <rect x="475" y="108" width="270" height="407" rx="18" fill="#f3d9bd" />
+        <rect x="475" y="108" width="270" height="407" rx="18" fill="#ece8dc" />
         {/* Roads: Hebbal Road along the top edge (on the green, like the
             board), west and east roads joining it, the road south of the
             parking bar, and the bottom road below H-BLOCK. No road between
             the A and B diamonds (Nandan, 2026-11-14). */}
-        <rect x="10" y="16" width="980" height="14" fill="#3d4450" />
-        <line x1="14" y1="23" x2="986" y2="23" stroke="#f2d54b" strokeWidth="2" strokeDasharray="14 10" />
+        <rect x="10" y="16" width="980" height="14" fill="#7b8794" />
+        <line x1="14" y1="23" x2="986" y2="23" stroke="#f4d35e" strokeWidth="2" strokeDasharray="14 10" />
         <text x="180" y="27" textAnchor="middle" fontSize="11" fontWeight="800" letterSpacing="3" fill="#ffffff">HEBBAL ROAD</text>
-        <rect x="250" y="28" width="28" height="542" fill="#3d4450" />
-        <line x1="264" y1="32" x2="264" y2="566" stroke="#f2d54b" strokeWidth="2" strokeDasharray="14 10" />
-        <rect x="850" y="28" width="28" height="542" fill="#3d4450" />
-        <line x1="864" y1="32" x2="864" y2="566" stroke="#f2d54b" strokeWidth="2" strokeDasharray="14 10" />
+        <rect x="250" y="28" width="28" height="542" fill="#7b8794" />
+        <line x1="264" y1="32" x2="264" y2="566" stroke="#f4d35e" strokeWidth="2" strokeDasharray="14 10" />
+        <rect x="850" y="28" width="28" height="542" fill="#7b8794" />
+        <line x1="864" y1="32" x2="864" y2="566" stroke="#f4d35e" strokeWidth="2" strokeDasharray="14 10" />
         {/* Road south of the parking bar, north of A-BLOCK, joining the west
             road to the east road (passes behind the parking bar, like the
             board). The Bank of Baroda pin sits on it; its dot draws on top. */}
-        <rect x="278" y="94" width="572" height="12" fill="#3d4450" />
-        <line x1="282" y1="100" x2="846" y2="100" stroke="#f2d54b" strokeWidth="2" strokeDasharray="14 10" />
+        <rect x="278" y="94" width="572" height="12" fill="#7b8794" />
+        <line x1="282" y1="100" x2="846" y2="100" stroke="#f4d35e" strokeWidth="2" strokeDasharray="14 10" />
         {/* Loop road between the A/B/C slabs and the M stack, like the board:
             a narrow road in the gap east of the diamonds, joining the top
             road to the bottom road (Nandan, 2026-11-14). Drawn before the
             zones, so the Food Court strip covers it where they meet. This
             is NOT a road between A and B — the diamonds still sit together
             with no path between them. */}
-        <rect x="483" y="106" width="8" height="404" fill="#3d4450" />
-        <line x1="487" y1="110" x2="487" y2="506" stroke="#f2d54b" strokeWidth="1.5" strokeDasharray="8 6" />
-        <rect x="278" y="510" width="422" height="12" fill="#3d4450" />
-        <line x1="282" y1="516" x2="696" y2="516" stroke="#f2d54b" strokeWidth="2" strokeDasharray="14 10" />
+        <rect x="483" y="106" width="8" height="404" fill="#7b8794" />
+        <line x1="487" y1="110" x2="487" y2="506" stroke="#f4d35e" strokeWidth="1.5" strokeDasharray="8 6" />
+        <rect x="278" y="510" width="422" height="12" fill="#7b8794" />
+        <line x1="282" y1="516" x2="696" y2="516" stroke="#f4d35e" strokeWidth="2" strokeDasharray="14 10" />
         <rect x="472" y="512" width="4" height="8" fill="#ffffff" />
         <rect x="482" y="512" width="4" height="8" fill="#ffffff" />
         <rect x="492" y="512" width="4" height="8" fill="#ffffff" />
         <rect x="502" y="512" width="4" height="8" fill="#ffffff" />
         {/* West road stub towards the water tank, on the green like the board. */}
-        <rect x="110" y="190" width="140" height="14" fill="#3d4450" />
-        <line x1="114" y1="197" x2="246" y2="197" stroke="#f2d54b" strokeWidth="2" strokeDasharray="14 10" />
+        <rect x="110" y="190" width="140" height="14" fill="#7b8794" />
+        <line x1="114" y1="197" x2="246" y2="197" stroke="#f4d35e" strokeWidth="2" strokeDasharray="14 10" />
         <text x="180" y="184" textAnchor="middle" fontSize="11" fontWeight="800" fill="#333333">ROAD</text>
         <text x="40" y="182" fontSize="10" fontWeight="800" fill="#333333">TOWARDS</text>
         <text x="40" y="196" fontSize="10" fontWeight="800" fill="#333333">WATER TANK</text>
         <text x="235" y="420" textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1" fill="#6b5a43" transform="rotate(-90 235 420)">KANNADA SAHITHYA PARISHATH ROAD</text>
         {/* Hostels across Hebbal Road, like the board. */}
-        <rect x="370" y="3" width="110" height="14" rx="3" fill="#1c7ed6" />
+        <rect x="370" y="3" width="110" height="14" rx="3" fill="#496f8f" />
         <text x="425" y="13" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffffff">VVCE BOYS HOSTEL</text>
-        <rect x="610" y="3" width="120" height="14" rx="3" fill="#e64980" />
+        <rect x="610" y="3" width="120" height="14" rx="3" fill="#9a6572" />
         <text x="670" y="13" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffffff">VVCE GIRLS HOSTEL</text>
         <rect x="828" y="40" width="72" height="14" rx="7" fill="#ffffff" stroke="#9db3c8" strokeWidth="1" />
         <text x="864" y="50" textAnchor="middle" fontSize="9" fontWeight="800" fill="#333333">MAIN GATE - 2</text>
@@ -281,49 +289,49 @@ export default function MapPage({ presetDestination, lockDestination }) {
         <text x="264" y="305" textAnchor="middle" fontSize="12" fontWeight="800" fill="#333333">MAIN GATE - 1</text>
         {/* No "YOU ARE HERE" marker: it was fixed at one spot and never
             moved, so it told visitors nothing true (removed 19 Nov). */}
-        <polygon points="140,300 195,340 140,380 85,340" fill="#1a2340" stroke="rgba(0,0,0,0.25)" strokeWidth="2" strokeLinejoin="round" />
+        <polygon points="140,300 195,340 140,380 85,340" fill="#263f5c" stroke="rgba(15,42,67,0.28)" strokeWidth="2" strokeLinejoin="round" />
         <text x="140" y="345" textAnchor="middle" fontSize="12" fontWeight="800" letterSpacing="1" fill="#ffffff">E-BLOCK</text>
-        <rect x="55" y="396" width="170" height="14" rx="2" fill="#4a2320" />
+        <rect x="55" y="396" width="170" height="14" rx="2" fill="#6b7280" />
         <text x="140" y="406" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ffffff">FOUR WHEELER VEHICLE PARKING</text>
-        <rect x="55" y="414" width="170" height="14" rx="2" fill="#4a2320" />
+        <rect x="55" y="414" width="170" height="14" rx="2" fill="#6b7280" />
         <text x="140" y="424" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ffffff">TWO WHEELER VEHICLE PARKING</text>
         <rect x="150" y="450" width="70" height="14" rx="7" fill="#ffffff" stroke="#9db3c8" strokeWidth="1" />
         <text x="185" y="460" textAnchor="middle" fontSize="8" fontWeight="800" fill="#333333">UNDERPASS</text>
-        <text x="820" y="132" textAnchor="middle" fontSize="18" fontWeight="800" letterSpacing="2" fill="#4a2c2a">PLAY GROUND</text>
+        <text x="820" y="132" textAnchor="middle" fontSize="18" fontWeight="800" letterSpacing="2" fill="#526273">PLAY GROUND</text>
         {/* Bleacher stripes beside PLAY GROUND, like the board. */}
         <line x1="908" y1="136" x2="940" y2="114" stroke="#495057" strokeWidth="3" />
         <line x1="916" y1="136" x2="948" y2="114" stroke="#495057" strokeWidth="3" />
         <line x1="924" y1="136" x2="956" y2="114" stroke="#495057" strokeWidth="3" />
         <line x1="932" y1="136" x2="964" y2="114" stroke="#495057" strokeWidth="3" />
         <line x1="940" y1="136" x2="972" y2="114" stroke="#495057" strokeWidth="3" />
-        <rect x="520" y="62" width="200" height="46" rx="6" fill="#4a2320" stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+        <rect x="520" y="62" width="200" height="46" rx="6" fill="#6b7280" stroke="rgba(15,42,67,0.28)" strokeWidth="2" />
         <text x="620" y="82" textAnchor="middle" fontSize="12" fontWeight="800" letterSpacing="1" fill="#ffffff">TWO WHEELER VEHICLE</text>
         <text x="620" y="98" textAnchor="middle" fontSize="12" fontWeight="800" letterSpacing="1" fill="#ffffff">PARKING</text>
         {/* Basket Ball Court east of the west road, like the board. */}
-        <rect x="295" y="44" width="80" height="46" rx="8" fill="#a89472" stroke="#8a7a5e" strokeWidth="2" />
+        <rect x="295" y="44" width="80" height="46" rx="8" fill="#b7aa91" stroke="#968a72" strokeWidth="2" />
         <text x="335" y="64" textAnchor="middle" fontSize="10" fontWeight="800" fill="#4a3b28">BASKET BALL</text>
         <text x="335" y="78" textAnchor="middle" fontSize="10" fontWeight="800" fill="#4a3b28">COURT</text>
         {/* VVCE Cafe strip beside the road, like the board. */}
-        <rect x="488" y="60" width="28" height="46" rx="4" fill="#2b8a3e" stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+        <rect x="488" y="60" width="28" height="46" rx="4" fill="#5f7f63" stroke="rgba(15,42,67,0.28)" strokeWidth="1.5" />
         <text x="502" y="83" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="800" fill="#ffffff" transform="rotate(-90 502 83)">VVCE CAFE</text>
         <clipPath id="polyClip"><rect x="720" y="150" width="110" height="60" rx="6" /></clipPath>
         <g clipPath="url(#polyClip)">
-          <rect x="720" y="150" width="55" height="60" fill="#1e88d6" />
-          <rect x="775" y="150" width="55" height="60" fill="#4aa3e0" />
+          <rect x="720" y="150" width="55" height="60" fill="#496f8f" />
+          <rect x="775" y="150" width="55" height="60" fill="#6f93ad" />
         </g>
-        <rect x="720" y="150" width="110" height="60" rx="6" fill="none" stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+        <rect x="720" y="150" width="110" height="60" rx="6" fill="none" stroke="rgba(15,42,67,0.28)" strokeWidth="2" />
         <text x="775" y="186" textAnchor="middle" fontSize="11" fontWeight="800" fill="#ffffff">POLYTECHNIC</text>
         {/* East column of the board's other institutions. Decorative only —
             they hold no app locations; G-BLOCK keeps its own big bar west of
             the east road because its rooms' pins span that area. */}
-        <rect x="893" y="262" width="84" height="24" rx="4" fill="#d6336c" stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+        <rect x="893" y="262" width="84" height="24" rx="4" fill="#8a5a68" stroke="rgba(15,42,67,0.28)" strokeWidth="1.5" />
         <text x="935" y="278" textAnchor="middle" fontSize="11" fontWeight="800" fill="#ffffff">KP CONVENT</text>
-        <rect x="893" y="292" width="84" height="64" rx="4" fill="#1971c2" stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+        <rect x="893" y="292" width="84" height="64" rx="4" fill="#315a7d" stroke="rgba(15,42,67,0.28)" strokeWidth="1.5" />
         <text x="935" y="324" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="800" fill="#ffffff" transform="rotate(-90 935 324)">PU COLLEGE</text>
-        <rect x="893" y="362" width="84" height="110" rx="4" fill="#e03131" stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+        <rect x="893" y="362" width="84" height="110" rx="4" fill="#8a4a4a" stroke="rgba(15,42,67,0.28)" strokeWidth="1.5" />
         <text x="914" y="417" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="800" fill="#ffffff" transform="rotate(-90 914 417)">INDUSTRIAL</text>
         <text x="946" y="417" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="800" fill="#ffffff" transform="rotate(-90 946 417)">TRAINING INSTITUTE</text>
-        <rect x="893" y="478" width="84" height="70" rx="4" fill="#0c8599" stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+        <rect x="893" y="478" width="84" height="70" rx="4" fill="#4f7a7d" stroke="rgba(15,42,67,0.28)" strokeWidth="1.5" />
         <text x="914" y="513" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="800" fill="#ffffff" transform="rotate(-90 914 513)">FIRST GRADE</text>
         <text x="946" y="513" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="800" fill="#ffffff" transform="rotate(-90 946 513)">COLLEGE</text>
         {/* Fab Shop label below C-BLOCK, like the board. */}
@@ -339,7 +347,7 @@ export default function MapPage({ presetDestination, lockDestination }) {
             // new collisions; verified to still contain every pin.
             const cx = (z.x1 + z.x2) / 2, cy = (z.y1 + z.y2) / 2, inset = 4, slant = 18
             const pts = `${cx + slant},${z.y1 + inset} ${z.x2 - inset},${cy} ${cx - slant},${z.y2 - inset} ${z.x1 + inset},${cy}`
-            return <polygon key={z.building} points={pts} fill={z.fill} stroke="rgba(0,0,0,0.25)" strokeWidth="2" strokeLinejoin="round" />
+            return <polygon key={z.building} points={pts} fill={z.fill} stroke="rgba(15,42,67,0.28)" strokeWidth="2" strokeLinejoin="round" />
           }
           if (z.splitAfterFirstRow && z.pinYs && z.pinYs.length > 1) {
             // M-BLOCK over M-ANNEX: two equal bars split in the empty gap
@@ -348,25 +356,25 @@ export default function MapPage({ presetDestination, lockDestination }) {
             return (
               <g key={z.building}>
                 <rect x={z.x1} y={z.y1} width={z.x2 - z.x1} height={splitY - z.y1} rx="6"
-                  fill={z.fill} stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+                  fill={z.fill} stroke="rgba(15,42,67,0.28)" strokeWidth="2" />
                 <rect x={z.x1} y={splitY + 8} width={z.x2 - z.x1} height={z.y2 - splitY - 8} rx="6"
-                  fill={z.fill} stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+                  fill={z.fill} stroke="rgba(15,42,67,0.28)" strokeWidth="2" />
               </g>
             )
           }
           return (
             <rect key={z.building} x={z.x1} y={z.y1} width={z.x2 - z.x1} height={z.y2 - z.y1} rx="6"
-              fill={z.fill} stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+              fill={z.fill} stroke="rgba(15,42,67,0.28)" strokeWidth="2" />
           )
         })}
         {badges.map((b) => (
           <rect key={b.id} x={b.x_coord + b.dx - b.w / 2} y={b.y_coord + b.dy - b.h / 2} width={b.w} height={b.h} rx="6"
-            fill={b.fill} stroke="rgba(0,0,0,0.25)" strokeWidth="2" />
+            fill={b.fill} stroke="rgba(15,42,67,0.28)" strokeWidth="2" />
         ))}
         {route && (
           <>
             <polyline points={points} fill="none" stroke="#ffffff" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round" />
-            <polyline points={points} fill="none" stroke="#e8590c" strokeWidth="6.5" strokeLinejoin="round" strokeLinecap="round" />
+            <polyline points={points} fill="none" stroke="#c2410c" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
           </>
         )}
         {route && route.path.map((p, i) => {
@@ -375,8 +383,8 @@ export default function MapPage({ presetDestination, lockDestination }) {
           return (
             <g key={p.id} onClick={() => { if (!lockDestination && String(p.id) !== String(fromId)) { setToId(String(p.id)); setRoute(null) } }} style={{ cursor: lockDestination ? 'default' : 'pointer' }}>
               <title>{p.name}{p.building ? ` — ${p.building}` : ''}{p.floor ? `, ${p.floor}` : ''}</title>
-              <circle cx={p.x_coord} cy={p.y_coord} r={14}
-                fill={isTo ? '#e8590c' : isFrom ? '#2b8a3e' : '#1971c2'}
+              <circle cx={p.x_coord} cy={p.y_coord} r={10}
+                fill={isTo ? '#b42318' : isFrom ? '#287a4b' : '#173f63'}
                 stroke="#fff" strokeWidth={3} />
             </g>
           )
@@ -437,13 +445,13 @@ export default function MapPage({ presetDestination, lockDestination }) {
           )
         })}
         <g transform="translate(950,66)">
-          <circle r="26" fill="#fdf6ec" stroke="#8a7a5e" strokeWidth="2" />
-          <polygon points="0,-24 5,-4 0,0 -5,-4" fill="#e64980" />
-          <polygon points="0,24 5,4 0,0 -5,4" fill="#e64980" opacity="0.75" />
-          <polygon points="24,0 4,5 0,0 4,-5" fill="#e64980" opacity="0.75" />
-          <polygon points="-24,0 -4,5 0,0 -4,-5" fill="#e64980" opacity="0.75" />
-          <circle r="4" fill="#495057" />
-          <text y="-32" textAnchor="middle" fontSize="14" fontWeight="800" fill="#495057">N</text>
+          <circle r="26" fill="#ffffff" stroke="#94a3b8" strokeWidth="2" />
+          <polygon points="0,-24 5,-4 0,0 -5,-4" fill="#9a6572" />
+          <polygon points="0,24 5,4 0,0 -5,4" fill="#9a6572" opacity="0.75" />
+          <polygon points="24,0 4,5 0,0 4,-5" fill="#9a6572" opacity="0.75" />
+          <polygon points="-24,0 -4,5 0,0 -4,-5" fill="#9a6572" opacity="0.75" />
+          <circle r="4" fill="#334155" />
+          <text y="-32" textAnchor="middle" fontSize="14" fontWeight="800" fill="#334155">N</text>
         </g>
       </svg>
 

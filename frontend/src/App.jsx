@@ -1,7 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, clearSession, getStoredUser } from './api.js'
 import { portalForRole, portalFromHash, roleMatchesPortal } from './portals.js'
 import { countNewNotifications, seenStorageKey } from './notifications.js'
+import {
+  cleanAnnouncementMessage,
+  formatEventTime,
+  formatStartsIn,
+  parseEventDateTime,
+  reminderStage,
+} from './liveUpdates.js'
 import DemoBadge from './components/DemoBadge.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
@@ -21,28 +28,29 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 // all: App renders it directly, before the login gate, whenever the
 // URL hash selects it — logged in or not, the URL decides the site.
 //
-// Student notifications: while a student is logged in, the app polls
-// api.notifications() every 30 seconds and the nav button shows a badge
-// with the number of NEW items (created_at newer than the per-user
-// "seen" timestamp in localStorage). Opening the Notifications page
-// marks everything seen and the badge clears. Teachers get no badge
-// and no polling — their nav item is "My Announcements".
+// Student live updates: while a student is logged in, the app polls
+// api.notifications() every 15 seconds. The nav badge counts NEW items,
+// a popup appears when a fresh announcement arrives, and timed updates
+// (for example an extra class) pop up again 2 hours, 1 hour, 30 minutes and
+// 10 minutes before they start. Opening Notifications marks items seen.
+// Teachers get no badge/popup — their nav item is "My Announcements".
+// Students see announcements directly on Dashboard + Notifications,
+// so there is no separate duplicate Announcements tab for them.
 const STUDENT_NAV = [
-  ['dashboard', '🏠 Dashboard'],
-  ['map', '🗺️ Map & Route'],
-  ['timetable', '🗓️ Timetable'],
-  ['announcements', '📢 Announcements'],
-  ['notifications', '🔔 Notifications'],
-  ['spaces', '🏛️ Spaces & Library'],
+  ['dashboard', 'Dashboard'],
+  ['map', 'Campus Map'],
+  ['timetable', 'Timetable'],
+  ['notifications', 'Notifications'],
+  ['spaces', 'Spaces'],
 ]
 
 const TEACHER_NAV = [
-  ['dashboard', '🏠 Dashboard'],
-  ['map', '🗺️ Map & Route'],
-  ['timetable', '🗓️ Timetable'],
-  ['announcements', '📢 Announcements'],
-  ['spaces', '🏛️ Spaces & Library'],
-  ['notifications', '📋 My Announcements'],
+  ['dashboard', 'Dashboard'],
+  ['map', 'Campus Map'],
+  ['timetable', 'Timetable'],
+  ['announcements', 'Post Announcement'],
+  ['notifications', 'My Announcements'],
+  ['spaces', 'Spaces'],
 ]
 
 // The URL decides the site, ALWAYS — including on refresh. A remembered
@@ -65,6 +73,10 @@ export default function App() {
   const [page, setPage] = useState('dashboard')
   const [mapDestination, setMapDestination] = useState(null)
   const [newCount, setNewCount] = useState(0)
+  const [liveToasts, setLiveToasts] = useState([])
+  const knownNotificationIds = useRef(null)
+  const shownLiveKeys = useRef(new Set())
+  const toastTimers = useRef(new Map())
   // Which site the URL selects, followed live: pasting the #/hackathon
   // link while the login page is open must swap to the visitor site
   // without a reload (App would otherwise not re-render when logged out).
@@ -82,19 +94,97 @@ export default function App() {
   const isStudent = !!user && user.role === 'student'
   const seenKey = isStudent ? seenStorageKey(user) : null
 
-  function refreshBadge() {
-    if (!isStudent || !seenKey) return
-    api.notifications()
-      .then((items) => setNewCount(countNewNotifications(items, localStorage.getItem(seenKey))))
-      .catch(() => {})
+  function dismissToast(id) {
+    setLiveToasts((toasts) => toasts.filter((toast) => toast.id !== id))
+    const timer = toastTimers.current.get(id)
+    if (timer) clearTimeout(timer)
+    toastTimers.current.delete(id)
   }
 
-  // Poll for fresh student notifications every 30 s (cleanup on
-  // logout / unmount / role change). Teachers: no polling.
+  function showLiveToast(item, heading, eventAt) {
+    const id = `${item.id}-${heading}-${Date.now()}`
+    const toast = { id, item, heading, eventAt }
+    setLiveToasts((toasts) => [toast, ...toasts].slice(0, 3))
+    const timer = setTimeout(() => dismissToast(id), eventAt ? 30000 : 15000)
+    toastTimers.current.set(id, timer)
+
+    // If the student has allowed browser popups, mirror the in-app
+    // popup as a system notification too. This is optional; the
+    // in-app popup above always works while Campus Navigator is open.
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(heading, {
+          body: `${item.title}${eventAt ? ` — ${formatStartsIn(eventAt)}` : ''}`,
+          tag: `campus-navigator-${item.id}-${heading}`,
+        })
+      }
+    } catch {
+      // Browser notifications are a bonus, never a blocker.
+    }
+  }
+
+  // Poll for live student updates every 15 s (cleanup on logout /
+  // unmount / role change). Teachers: no polling.
   useEffect(() => {
-    if (!isStudent || user.must_change_password) { setNewCount(0); return undefined }
-    refreshBadge()
-    const t = setInterval(refreshBadge, 30000)
+    if (!isStudent || user.must_change_password) {
+      setNewCount(0)
+      setLiveToasts([])
+      knownNotificationIds.current = null
+      return undefined
+    }
+
+    const shownKey = `cn_live_shown_${user.id}`
+    try {
+      shownLiveKeys.current = new Set(JSON.parse(localStorage.getItem(shownKey) || '[]'))
+    } catch {
+      shownLiveKeys.current = new Set()
+    }
+
+    function rememberShown(key) {
+      shownLiveKeys.current.add(key)
+      const recent = [...shownLiveKeys.current].slice(-200)
+      shownLiveKeys.current = new Set(recent)
+      try { localStorage.setItem(shownKey, JSON.stringify(recent)) } catch {}
+    }
+
+    function checkLiveUpdates() {
+      api.notifications()
+        .then((items) => {
+          setNewCount(countNewNotifications(items, localStorage.getItem(seenKey)))
+          const now = new Date()
+          const firstLoad = knownNotificationIds.current === null
+          const known = knownNotificationIds.current || new Set()
+
+          items.forEach((item) => {
+            const eventAt = parseEventDateTime(item, now)
+            const stage = reminderStage(eventAt, now)
+            const isFresh = !firstLoad && !known.has(item.id)
+
+            if (stage) {
+              const key = `${item.id}:reminder:${stage}:${eventAt.toISOString()}`
+              if (!shownLiveKeys.current.has(key)) {
+                rememberShown(key)
+                showLiveToast(
+                  item,
+                  stage === 'now' ? 'Class starting now' : formatStartsIn(eventAt, now),
+                  eventAt,
+                )
+                return
+              }
+            }
+
+            if (isFresh) {
+              showLiveToast(item, 'New live update', eventAt)
+            }
+          })
+
+          knownNotificationIds.current = new Set(items.map((item) => item.id))
+        })
+        .catch(() => {})
+    }
+
+    checkLiveUpdates()
+    const t = setInterval(checkLiveUpdates, 15000)
     return () => clearInterval(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user])
@@ -147,6 +237,8 @@ export default function App() {
     clearSession()
     setMapDestination(null)
     setNewCount(0)
+    setLiveToasts([])
+    knownNotificationIds.current = null
     setPage('dashboard')
     setUser(null)
   }
@@ -164,11 +256,17 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">🧭 Campus Navigator <span>VVCE, Mysuru</span></div>
+        <div className="brand">
+          <img className="college-logo" src="/vvce-logo.png" alt="VVCE logo" />
+          <span className="brand-text">
+            <strong>Vidyavardhaka College of Engineering</strong>
+            <small>Campus Navigator · CSE (AI &amp; ML) · Mysuru</small>
+          </span>
+        </div>
         <div className="userbox">
           <DemoBadge />
-          {portal && <span className="portal-chip">{portal.emoji} {portal.portalName}</span>}
-          <span>{user.name} ({user.role}){group ? ` · ${group}` : ''}</span>
+          {portal && <span className="portal-chip">{portal.portalName}</span>}
+          <span className="user-name">{user.name}{group ? ` · ${group}` : ''}</span>
           <button onClick={logout}>Logout</button>
         </div>
       </header>
@@ -182,6 +280,49 @@ export default function App() {
           </button>
         ))}
       </nav>
+      {liveToasts.length > 0 && (
+        <div className="live-toast-stack" aria-live="polite">
+          {liveToasts.map((toast) => (
+            <section className="live-toast" key={toast.id}>
+              <div className="live-toast-head">
+                <span className="live-dot" aria-hidden="true" />
+                <strong>{toast.heading}</strong>
+                <button
+                  className="live-toast-close"
+                  aria-label="Dismiss live update"
+                  onClick={() => dismissToast(toast.id)}
+                >
+                  ×
+                </button>
+              </div>
+              <p className="live-toast-title">{toast.item.title}</p>
+              <p className="live-toast-message">{cleanAnnouncementMessage(toast.item.message)}</p>
+              {toast.eventAt && (
+                <p className="live-toast-time">
+                  {formatEventTime(toast.eventAt)}
+                  {toast.item.location_name ? ` · ${toast.item.location_name}` : ''}
+                </p>
+              )}
+              <div className="live-toast-actions">
+                <button
+                  className="primary btn-small"
+                  onClick={() => { dismissToast(toast.id); go('notifications') }}
+                >
+                  View notification
+                </button>
+                {toast.item.location_id && (
+                  <button
+                    className="live-toast-secondary"
+                    onClick={() => { dismissToast(toast.id); navigateToMap(toast.item.location_id) }}
+                  >
+                    Get directions
+                  </button>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
       <main className="container">
         {page === 'dashboard' && <Dashboard user={user} go={go} navigateToMap={navigateToMap} />}
         {page === 'map' && <MapPage presetDestination={mapDestination} />}
@@ -190,6 +331,9 @@ export default function App() {
         {page === 'notifications' && <NotificationsPage user={user} navigateToMap={navigateToMap} onSeen={markNotificationsSeen} />}
         {page === 'spaces' && <SpacesPage navigateToMap={navigateToMap} />}
       </main>
+      <footer className="site-footer">
+        Vidyavardhaka College of Engineering, Mysuru · Campus Navigator
+      </footer>
     </div>
   )
 }
