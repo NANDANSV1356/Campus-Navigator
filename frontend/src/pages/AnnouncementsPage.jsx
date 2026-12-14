@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import {
+  cleanAnnouncementMessage,
+  formatEventTime,
+  formatStartsIn,
+  parseEventDateTime,
+} from '../liveUpdates.js'
 
 const TYPE_LABEL = {
-  extra_class: '⏰ Extra class',
-  cancellation: '❌ Cancellation',
-  room_change: '🔀 Room change',
-  general: '📢 General',
+  extra_class: 'Extra class',
+  cancellation: 'Cancellation',
+  room_change: 'Room change',
+  general: 'General',
 }
 
 export default function AnnouncementsPage({ user, navigateToMap }) {
@@ -17,7 +23,7 @@ export default function AnnouncementsPage({ user, navigateToMap }) {
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
   const [form, setForm] = useState({
-    title: '', message: '', type: 'general',
+    title: '', message: '', type: 'general', event_at: '',
     semester: 5, section: 'B', branch: 'AI/ML', location_id: '',
   })
 
@@ -31,7 +37,12 @@ export default function AnnouncementsPage({ user, navigateToMap }) {
       .finally(() => setLoading(false))
   }
 
-  useEffect(load, [])
+  useEffect(() => {
+    load()
+    const timer = setInterval(load, 15000)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => { api.locations().then(setLocations).catch(() => {}) }, [])
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
@@ -42,20 +53,28 @@ export default function AnnouncementsPage({ user, navigateToMap }) {
     setPosted('')
     setPosting(true)
     try {
+      const { event_at, ...announcement } = form
+      const message = event_at
+        ? `${form.message.trim()}\nEvent time: ${event_at.replace('T', ' ')}.`
+        : form.message
       const result = await api.postAnnouncement({
-        ...form,
+        ...announcement,
+        // Setting a class time means this is a timed class update, even
+        // if Type was left on its General default.
+        type: event_at && announcement.type === 'general' ? 'extra_class' : announcement.type,
+        message,
         semester: Number(form.semester),
         location_id: form.location_id ? Number(form.location_id) : null,
       })
-      setForm({ ...form, title: '', message: '' })
+      setForm({ ...form, title: '', message: '', event_at: '' })
       const email = result?.email
       setPosted(email?.configured === false
-        ? '✅ Published — students of that group can see it below and in Notifications. (Email is not set up yet, so no mail was sent.)'
+        ? 'Published. Students in the selected class can now see this announcement. Email is not configured, so no mail was sent.'
         : email?.sent > 0
-          ? `✅ Published — emailed to the class CR${email.failed ? ` (${email.failed} mail(s) failed)` : ''}. Students can also see it below and in Notifications.`
+          ? `Published and emailed to the class CRs${email.failed ? ` (${email.failed} mail(s) failed)` : ''}.`
           : email?.cr_count === 0
-            ? '✅ Published — students of that group can see it below and in Notifications. (No CR email is set for this class yet, so no mail was sent.)'
-            : '✅ Published — students of that group can see it below and in Notifications.')
+            ? 'Published. No CR email is configured for this class, so no mail was sent.'
+            : 'Published. Students in the selected class can now see this announcement.')
       load()
     } catch (err) {
       setFormError(err.message)
@@ -68,11 +87,17 @@ export default function AnnouncementsPage({ user, navigateToMap }) {
     <div>
       {user.role === 'faculty' && (
         <div className="card">
-          <h2>📢 Post an announcement</h2>
-          <p className="muted">Students of the selected semester / section / branch will see this in their feed and notifications — no WhatsApp needed.</p>
+          <h2>Post an announcement</h2>
+          <p className="muted">Select the class that should receive this update.</p>
           <form onSubmit={post}>
             <label>Title<input required value={form.title} onChange={set('title')} /></label>
             <label>Message<textarea required rows="3" value={form.message} onChange={set('message')} /></label>
+            <label>Class / event date &amp; time (for live reminder)
+              <input type="datetime-local" value={form.event_at} onChange={set('event_at')} />
+            </label>
+            <p className="muted small live-form-hint">
+              Set this for an extra class and students will get reminders only within 2 hours of the class: at 2 hours, 1 hour, 30 minutes and 10 minutes before it starts.
+            </p>
             <div className="row3">
               <label>Type
                 <select value={form.type} onChange={set('type')}>
@@ -107,13 +132,22 @@ export default function AnnouncementsPage({ user, navigateToMap }) {
       )}
 
       <div className="card">
-        <h2>📢 Announcements {user.role === 'student' ? `for ${user.semester} Sem • ${user.section} • ${user.branch}` : ''}</h2>
+        <h2>Announcements</h2>
+        {user.role === 'student' && (
+          <p className="muted">Semester {user.semester} · Section {user.section} · {user.branch}</p>
+        )}
         {error && <p className="error">{error}</p>}
         {loading && <p className="muted">Loading announcements…</p>}
-        {items.map((a) => (
+        {items.map((a) => {
+          const eventAt = parseEventDateTime(a)
+          return (
           <div className="ann-card" key={a.id}>
-            <p><span className="badge">{TYPE_LABEL[a.type] || a.type}</span> <strong>{a.title}</strong></p>
-            <p>{a.message}</p>
+            <p>
+              <span className="badge">{TYPE_LABEL[a.type] || a.type}</span>{' '}
+              {eventAt && <span className={formatStartsIn(eventAt) ? 'live-chip' : 'badge'}>{formatStartsIn(eventAt) ? `${formatStartsIn(eventAt)} · ` : ''}{formatEventTime(eventAt)}</span>}{' '}
+              <strong>{a.title}</strong>
+            </p>
+            <p>{cleanAnnouncementMessage(a.message)}</p>
             <p className="muted small">
               For {a.semester} Sem • {a.section}{a.branch ? ` • ${a.branch}` : ''}
               {a.faculty_name ? ` • by ${a.faculty_name}` : ''}
@@ -121,11 +155,12 @@ export default function AnnouncementsPage({ user, navigateToMap }) {
             </p>
             {a.location_id && (
               <button className="primary" onClick={() => navigateToMap(a.location_id)}>
-                Navigate to {a.location_name} →
+                Get directions
               </button>
             )}
           </div>
-        ))}
+          )
+        })}
         {!loading && items.length === 0 && <p className="muted">No announcements yet for your group.</p>}
       </div>
     </div>

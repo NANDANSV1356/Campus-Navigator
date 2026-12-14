@@ -13,11 +13,11 @@ import DemoBadge from '../components/DemoBadge.jsx'
 // Places are found by name (like MapPage finds Main Gate); a place that
 // is missing from the data simply does not get a chip — nothing crashes.
 const PLACES = [
-  { name: 'Food Court', emoji: '🍽️', note: 'Food' },
-  { name: 'New Mangalore Canteen', emoji: '☕', note: 'Canteen' },
-  { name: 'Healthcare Centre', emoji: '🏥', note: 'First aid' },
-  { name: 'Bank of Baroda', emoji: '🏧', note: 'Bank' },
-  { name: 'Central Library', emoji: '📚', note: 'Library' },
+  { name: 'Food Court', note: 'Food' },
+  { name: 'New Mangalore Canteen', note: 'Canteen' },
+  { name: 'Healthcare Centre', note: 'First aid' },
+  { name: 'Bank of Baroda', note: 'Bank' },
+  { name: 'Central Library', note: 'Library' },
   // NOTE: there is no 'Main Gate' location in the data (the gate is drawn
   // on the map but has no pin), so no gate chip — the map's From dropdown
   // is the starting point, and visitors can change it to any place.
@@ -60,7 +60,7 @@ export default function HackathonPage() {
     ? locations.find((l) => l.id === venueInfo.location_id) || byName('Sports Complex')
     : byName('Sports Complex')
   const chips = [
-    ...(venue ? [{ name: venue.name, emoji: '🏆', note: 'Hackathon venue', loc: venue }] : []),
+    ...(venue ? [{ name: venue.name, note: 'Hackathon venue', loc: venue }] : []),
     ...PLACES.map((p) => ({ ...p, loc: byName(p.name) })).filter((p) => p.loc && p.loc.id !== venue?.id),
   ]
   const infoCards = INFO_PLACES.map(byName).filter(Boolean)
@@ -68,22 +68,19 @@ export default function HackathonPage() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">🧭 Campus Navigator <span>VVCE, Mysuru</span></div>
+        <div className="brand">Campus Navigator <span>VVCE, Mysuru</span></div>
         <div className="userbox">
           <DemoBadge />
-          <span className="portal-chip">🏆 Hackathon Visitors</span>
+          <span className="portal-chip">Hackathon Visitors</span>
         </div>
       </header>
       <main className="container">
         <div className="card visitor-hero">
-          <h1>🏆 Hackathon at VVCE</h1>
-          <p className="muted">
-            Visiting our college for a hackathon? This page is just for you.
-            Find the venue, food, and help on campus — no login needed.
-          </p>
+          <h1>Hackathon at VVCE</h1>
+          <p className="muted">Find the venue and essential places on campus.</p>
           {venue && (
             <div className="venue-card">
-              <h3>📍 Venue: {venue.name}</h3>
+              <h3>Venue: {venue.name}</h3>
               {venueInfo?.note && <p>{venueInfo.note}</p>}
               {venue.description && <p className="muted">{venue.description}</p>}
               <p>
@@ -91,9 +88,8 @@ export default function HackathonPage() {
                 {venue.opening_hours && <span className="muted small"> · {venue.opening_hours}</span>}
               </p>
               <button className="primary" onClick={() => goTo(venue.id)}>
-                Show the route →
+                Get directions
               </button>
-              <p className="muted small">On the map, just pick your starting point — the route to the venue draws itself.</p>
             </div>
           )}
           {chips.length > 0 && (
@@ -102,11 +98,10 @@ export default function HackathonPage() {
               <div className="chip-row">
                 {chips.map((p) => (
                   <button key={p.loc.id} className="place-chip" onClick={() => goTo(p.loc.id)}>
-                    {p.emoji} {p.name}<span>{p.note}</span>
+                    {p.name}<span>{p.note}</span>
                   </button>
                 ))}
               </div>
-              <p className="muted small">Tap a place, then pick your starting point on the map — the walking route draws to that place.</p>
             </>
           )}
         </div>
@@ -124,7 +119,7 @@ export default function HackathonPage() {
                   <h4>{l.name}</h4>
                   {l.status && <span className={`badge status-${l.status}`}>{l.status}</span>}
                   {l.opening_hours && <p className="muted small">{l.opening_hours}</p>}
-                  <p><button className="linkbtn" onClick={() => goTo(l.id)}>Show route →</button></p>
+                  <p><button className="linkbtn" onClick={() => goTo(l.id)}>Get directions</button></p>
                 </div>
               ))}
             </div>

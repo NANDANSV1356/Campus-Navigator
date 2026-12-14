@@ -80,18 +80,31 @@ export default function LoginPage({ onLogin }) {
   return (
     <div className="login-wrap">
       <div className="card login-card">
-        <h1>{p.emoji} {p.loginTitle}</h1>
-        <p className="muted">Campus Navigator — {p.siteName}, VVCE</p>
+        <img className="login-logo" src="/vvce-logo.png" alt="Vidya Vardhaka College of Engineering logo" />
+        <p className="login-eyebrow">Vidya Vardhaka College of Engineering</p>
+        <h1>{p.loginTitle}</h1>
+        <p className="muted login-subtitle">{p.tagline}</p>
         <DemoBadge />
         <form onSubmit={submit}>
-          <label>Email / USN<input required type="text" value={form.email} onChange={setIdent} placeholder="4VV24CI114 or you@vvce.ac.in" autoCapitalize="characters" /></label>
+          <label>
+            {portal === 'teacher' ? 'Email address' : 'USN'}
+            <input
+              required
+              type="text"
+              value={form.email}
+              onChange={setIdent}
+              placeholder={portal === 'teacher' ? 'name@vvce.ac.in' : 'Enter your USN'}
+              autoCapitalize="characters"
+              autoComplete="username"
+            />
+          </label>
           <label>Password<PasswordInput required value={form.password} onChange={set('password')} /></label>
           {error && <p className="error">{error}</p>}
-          <button className="primary w100" type="submit" disabled={busy}>{busy ? 'Please wait…' : p.loginButton}</button>
+          <button className="primary w100" type="submit" disabled={busy}>{busy ? 'Signing in…' : p.loginButton}</button>
         </form>
         <p className="muted small">{p.demoHint}</p>
         {portal === 'teacher' && (
-          <button className="linkbtn" onClick={backToStudentSite}>← Back to Student Site</button>
+          <button className="linkbtn login-back" onClick={backToStudentSite}>Back to Student Login</button>
         )}
       </div>
     </div>

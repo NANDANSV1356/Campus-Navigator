@@ -39,12 +39,9 @@ export default function ChangePasswordPage({ user, onDone, onLogout }) {
   return (
     <div className="login-wrap">
       <div className="card login-card">
-        <h1>🔐 Set your password</h1>
-        <p className="muted">
-          Welcome, {user.name}. This is your first login with a temporary
-          password — please set your own password to continue. It is saved
-          only as a secure hash.
-        </p>
+        <p className="login-eyebrow">Campus Navigator</p>
+        <h1>Set your password</h1>
+        <p className="muted">Welcome, {user.name}. Set a new password to continue.</p>
         <form onSubmit={submit}>
           {pwField('current', 'Current (temporary) password')}
           {pwField('next', 'New password (8+ characters)')}
