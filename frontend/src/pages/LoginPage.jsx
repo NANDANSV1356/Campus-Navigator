@@ -42,16 +42,6 @@ export default function LoginPage({ onLogin }) {
     setForm({ ...form, email: v.includes('@') ? v : v.toUpperCase() })
   }
 
-  // Teacher login card only: go back to the public Student Site.
-  // Clears the hash WITHOUT reloading; no element anywhere else in the
-  // app navigates to the teacher hash.
-  function backToStudentSite() {
-    window.history.pushState(null, '', window.location.pathname + window.location.search)
-    setPortal('student')
-    setError('')
-    setForm({ email: '', password: '' })
-  }
-
   async function submit(e) {
     e.preventDefault()
     setError('')
@@ -103,9 +93,6 @@ export default function LoginPage({ onLogin }) {
           <button className="primary w100" type="submit" disabled={busy}>{busy ? 'Signing in…' : p.loginButton}</button>
         </form>
         <p className="muted small">{p.demoHint}</p>
-        {portal === 'teacher' && (
-          <button className="linkbtn login-back" onClick={backToStudentSite}>Back to Student Login</button>
-        )}
       </div>
     </div>
   )
