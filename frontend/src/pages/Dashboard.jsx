@@ -68,6 +68,9 @@ function HackathonVenueCard() {
   const [locations, setLocations] = useState([])
   const [venue, setVenue] = useState(null)
   const [locId, setLocId] = useState('')
+  const [eventName, setEventName] = useState('')
+  const [startAt, setStartAt] = useState('')
+  const [endAt, setEndAt] = useState('')
   const [note, setNote] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
@@ -76,7 +79,12 @@ function HackathonVenueCard() {
     api.locations().then(setLocations).catch(() => {})
     api.getHackathon().then((v) => {
       setVenue(v)
-      if (v?.location_id) { setLocId(String(v.location_id)); setNote(v.note || '') }
+      if (v?.location_id) {
+        setLocId(String(v.location_id)); setNote(v.note || '')
+        setEventName(v.event_name || '')
+        setStartAt(v.start_at ? v.start_at.slice(0, 16) : '')
+        setEndAt(v.end_at ? v.end_at.slice(0, 16) : '')
+      }
     }).catch(() => {})
   }, [])
 
@@ -85,7 +93,7 @@ function HackathonVenueCard() {
     setMsg('')
     setBusy(true)
     try {
-      const v = await api.setHackathonVenue(Number(locId), note)
+      const v = await api.setHackathonVenue(Number(locId), note, eventName, null, startAt || null, endAt || null)
       setVenue(v)
       setMsg(`Hackathon venue updated: ${v.location_name}.`)
     } catch (err) {
@@ -97,21 +105,33 @@ function HackathonVenueCard() {
 
   return (
     <div className="card">
-      <h3>Hackathon venue</h3>
-      <p className="muted">Set the venue shown on the public visitor page.</p>
-      {venue?.location_name && <p>Current venue: <strong>{venue.location_name}</strong>{venue.note ? ` — ${venue.note}` : ''}</p>}
+      <h3>Hackathon Venue</h3>
+      <p className="muted">Set the hackathon name, start and end date &amp; time and venue shown on the public visitor page. Duration is calculated automatically.</p>
+      {venue?.location_name && <p>Current: <strong>{venue.event_name || 'Hackathon'}</strong> at <strong>{venue.location_name}</strong>{venue.duration_hours ? ` · ${venue.duration_hours} hours${venue.duration_hours === 24 ? ' (1 day)' : venue.duration_hours === 48 ? ' (2 days)' : ''}` : ''}{venue.note ? ` — ${venue.note}` : ''}</p>}
       <form onSubmit={save}>
-        <div className="search-row">
+        <div className="hack-form">
+          <label>Hackathon name
+            <input value={eventName} onChange={(e) => setEventName(e.target.value)} placeholder="e.g. HackVVCE 2026" />
+          </label>
+          <label>Start date &amp; time
+            <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} />
+          </label>
+          <label>End date &amp; time
+            <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} />
+          </label>
+          {startAt && endAt && new Date(endAt) > new Date(startAt) && (
+            <p className="muted small hack-wide">Duration: {Math.round((new Date(endAt) - new Date(startAt)) / 3600000)} hours</p>
+          )}
           <label>Venue place
             <select required value={locId} onChange={(e) => setLocId(e.target.value)}>
               <option value="">Select a place</option>
               {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
           </label>
-          <label>Note for visitors (optional)
+          <label className="hack-wide">Note for visitors (optional)
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note for visitors" />
           </label>
-          <button className="primary" type="submit" disabled={busy || !locId}>{busy ? 'Saving…' : 'Set venue'}</button>
+          <button className="primary hack-wide" type="submit" disabled={busy || !locId}>{busy ? 'Saving…' : 'Set venue'}</button>
         </div>
       </form>
       {msg && <p className="small">{msg}</p>}

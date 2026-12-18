@@ -111,6 +111,10 @@ CREATE TABLE IF NOT EXISTS class_crs (
 CREATE TABLE IF NOT EXISTS hackathon_venue (
     id          INT NOT NULL,
     location_id INT NOT NULL,
+    event_name  VARCHAR(120) NULL,
+    duration_hours INT NULL,
+    start_at    DATETIME NULL,
+    end_at      DATETIME NULL,
     note        VARCHAR(300) NULL,
     updated_by  INT NULL,
     PRIMARY KEY (id),

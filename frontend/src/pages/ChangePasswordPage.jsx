@@ -13,6 +13,19 @@ export default function ChangePasswordPage({ user, onDone, onLogout }) {
   const [busy, setBusy] = useState(false)
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+
+  // Strong password rules — same checks the backend enforces.
+  const rules = [
+    ['At least 10 characters', form.next.length >= 10],
+    ['One uppercase letter (A-Z)', /[A-Z]/.test(form.next)],
+    ['One lowercase letter (a-z)', /[a-z]/.test(form.next)],
+    ['One number (0-9)', /[0-9]/.test(form.next)],
+    ['One special character (@ # $ etc.)', /[^A-Za-z0-9]/.test(form.next)],
+    ['No spaces, no "VVCE", no your USN', !form.next.includes(' ')
+      && !form.next.toLowerCase().includes('vvce')
+      && !(user.usn && form.next.toLowerCase().includes(user.usn.toLowerCase()))],
+  ]
+  const strong = rules.every(([, ok]) => ok)
   const pwField = (key, label) => (
     <label>{label}<PasswordInput required value={form[key]} onChange={set(key)} /></label>
   )
@@ -44,10 +57,15 @@ export default function ChangePasswordPage({ user, onDone, onLogout }) {
         <p className="muted">Welcome, {user.name}. Set a new password to continue.</p>
         <form onSubmit={submit}>
           {pwField('current', 'Current (temporary) password')}
-          {pwField('next', 'New password (8+ characters)')}
+          {pwField('next', 'New password')}
+          <ul className="small" style={{ margin: '4px 0 10px', paddingLeft: 18 }}>
+            {rules.map(([label, ok]) => (
+              <li key={label} style={{ color: ok ? 'green' : '#888' }}>{ok ? '✓' : '○'} {label}</li>
+            ))}
+          </ul>
           {pwField('confirm', 'Confirm new password')}
           {error && <p className="error">{error}</p>}
-          <button className="primary w100" type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Set password and continue'}</button>
+          <button className="primary w100" type="submit" disabled={busy || !strong}>{busy ? 'Please wait…' : 'Set password and continue'}</button>
         </form>
         <button className="linkbtn" onClick={onLogout}>Logout</button>
       </div>

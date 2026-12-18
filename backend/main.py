@@ -4,6 +4,7 @@ Linking layer between the React UI and the MySQL database (via SQLAlchemy).
 Run:  uvicorn main:app --reload --port 8000   ->  API docs at http://localhost:8000/docs
 """
 import heapq
+from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -16,6 +17,7 @@ import models
 from auth_utils import hash_password, new_token, verify_password
 from database import Base, engine, get_db
 from email_notify import send_announcement_emails
+from faculty_teaching import BCIXX504_GROUP_CRS, FACULTY_TEACHING
 
 Base.metadata.create_all(bind=engine)
 
@@ -124,6 +126,35 @@ def health():
     return {"status": "ok"}
 
 
+def validate_new_password(new: str, user=None):
+    """Strong password policy for every new password.
+
+    At least 10 characters with uppercase, lowercase, a digit and a
+    special character; no spaces; must not contain predictable words
+    (college name, USN, email name) — e.g. 'Vvce@prog123' is rejected.
+    """
+    import re
+    rules = [
+        (len(new) >= 10, "New password must be at least 10 characters"),
+        (bool(re.search(r"[A-Z]", new)), "New password needs an uppercase letter"),
+        (bool(re.search(r"[a-z]", new)), "New password needs a lowercase letter"),
+        (bool(re.search(r"[0-9]", new)), "New password needs a number"),
+        (bool(re.search(r"[^A-Za-z0-9]", new)), "New password needs a special character (e.g. @ # $)"),
+        (" " not in new, "New password cannot contain spaces"),
+        ("vvce" not in new.lower(), "New password cannot contain 'VVCE'"),
+        ("password" not in new.lower(), "New password cannot contain the word 'password'"),
+    ]
+    for ok, msg in rules:
+        if not ok:
+            raise HTTPException(status_code=400, detail=msg)
+    if user is not None:
+        if user.usn and user.usn.lower() in new.lower():
+            raise HTTPException(status_code=400, detail="New password cannot contain your USN")
+        email_name = (user.email or "").split("@")[0].lower()
+        if email_name and len(email_name) >= 4 and email_name in new.lower():
+            raise HTTPException(status_code=400, detail="New password cannot contain your email name")
+
+
 # ------------------------- auth -------------------------
 @app.post("/api/auth/register")
 def register(data: RegisterIn, db: Session = Depends(get_db)):
@@ -194,8 +225,7 @@ def change_password(data: ChangePasswordIn,
     if not current_ok:
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     new = data.new_password or ""
-    if len(new) < 8:
-        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+    validate_new_password(new, user)
     if new == data.current_password:
         raise HTTPException(status_code=400, detail="New password must be different from the current password")
     if user.usn and new.upper() == user.usn.upper():
@@ -205,6 +235,14 @@ def change_password(data: ChangePasswordIn,
     user.auth_token = new_token()
     db.commit()
     return user_out(user, user.auth_token)
+
+
+@app.get("/api/my-classes")
+def my_classes(user: models.User = Depends(get_current_user)):
+    """Classes/subjects the logged-in teacher teaches (faculty only)."""
+    if user.role != "faculty":
+        return {"teaching": []}
+    return {"teaching": FACULTY_TEACHING.get((user.email or "").lower(), [])}
 
 
 # ------------------------- locations / search -------------------------
@@ -333,7 +371,15 @@ def create_announcement(data: AnnouncementIn, db: Session = Depends(get_db),
     if data.location_id is not None and not db.query(models.Location).filter(
             models.Location.id == data.location_id).first():
         raise HTTPException(status_code=400, detail="location_id does not exist")
-    branch = normalize_branch(data.branch)
+    # Branch is AI/ML only in this app.
+    branch = "AI/ML"
+    # A teacher can post only to a class they actually teach.
+    teaching = FACULTY_TEACHING.get((user.email or "").lower())
+    if teaching is not None:
+        allowed = {(t["semester"], t["section"]) for t in teaching}
+        if (data.semester, (data.section or "").upper()) not in allowed:
+            raise HTTPException(status_code=403,
+                detail="You can post only to classes you teach")
     a = models.Announcement(
         faculty_id=user.id, title=data.title, message=data.message, type=data.type,
         semester=data.semester, section=data.section.upper(), branch=branch,
@@ -368,6 +414,10 @@ def create_announcement(data: AnnouncementIn, db: Session = Depends(get_db),
                        and (not branch
                             or normalize_branch(r.branch) == branch)]
         recipients = sorted({r.strip().lower() for r in recipients if r and r.strip()})
+        # BCIXX504 teachers: mail their group CRs instead of section CRs.
+        group_crs = BCIXX504_GROUP_CRS.get((user.email or "").lower())
+        if group_crs:
+            recipients = sorted(group_crs)
         loc = db.query(models.Location).filter(
             models.Location.id == data.location_id).first() if data.location_id else None
         email_result = send_announcement_emails(
@@ -443,7 +493,25 @@ def hackathon_out(db: Session):
         return {"location_id": None, "location_name": None, "note": None,
                 "status": None, "opening_hours": None, "description": None}
     loc = row.location
+    # Event window: start + duration. After the end time the visitor
+    # page shows "ended" instead of the venue, so a finished hackathon
+    # does not stay on display forever.
+    start_at = row.start_at
+    end_at = row.end_at
+    if start_at and not end_at and row.duration_hours:
+        end_at = start_at + timedelta(hours=row.duration_hours)
+    duration_hours = row.duration_hours
+    if start_at and end_at:
+        duration_hours = round((end_at - start_at).total_seconds() / 3600)
+    event_status = None
+    if start_at and end_at:
+        now = datetime.now()
+        event_status = "upcoming" if now < start_at else ("live" if now <= end_at else "ended")
     return {"location_id": loc.id, "location_name": loc.name, "note": row.note,
+            "event_name": row.event_name, "duration_hours": duration_hours,
+            "start_at": start_at.isoformat() if start_at else None,
+            "end_at": end_at.isoformat() if end_at else None,
+            "event_status": event_status,
             "status": loc.status, "opening_hours": loc.opening_hours,
             "description": loc.description}
 
@@ -456,6 +524,10 @@ def get_hackathon(db: Session = Depends(get_db)):
 
 class HackathonVenueIn(BaseModel):
     location_id: int
+    event_name: str | None = None
+    duration_hours: int | None = None
+    start_at: str | None = None
+    end_at: str | None = None
     note: str | None = None
 
 
@@ -471,10 +543,22 @@ def set_hackathon_venue(data: HackathonVenueIn,
     row = db.query(models.HackathonVenue).filter(models.HackathonVenue.id == 1).first()
     if row:
         row.location_id = loc.id
+        row.event_name = (data.event_name or "").strip() or None
+        row.duration_hours = data.duration_hours
+        row.start_at = datetime.fromisoformat(data.start_at) if data.start_at else None
+        row.end_at = datetime.fromisoformat(data.end_at) if data.end_at else None
+        if row.start_at and row.end_at:
+            if row.end_at <= row.start_at:
+                raise HTTPException(status_code=400, detail="End date & time must be after start")
+            row.duration_hours = round((row.end_at - row.start_at).total_seconds() / 3600)
         row.note = (data.note or "").strip() or None
         row.updated_by = user.id
     else:
         db.add(models.HackathonVenue(id=1, location_id=loc.id,
+                                     event_name=(data.event_name or "").strip() or None,
+                                     duration_hours=data.duration_hours,
+                                     start_at=datetime.fromisoformat(data.start_at) if data.start_at else None,
+                                     end_at=datetime.fromisoformat(data.end_at) if data.end_at else None,
                                      note=(data.note or "").strip() or None,
                                      updated_by=user.id))
     db.commit()

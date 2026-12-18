@@ -164,18 +164,18 @@ const locName = (id) => MOCK_LOCATIONS.find((l) => l.id === id)?.name ?? null
 export const MOCK_TIMETABLE = [
   { id: 1, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Monday", subject: "Computer Networks (BCICN502)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
   { id: 2, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Monday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
-  { id: 3, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Monday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
+  { id: 3, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Monday", subject: "Cloud Computing (BCIXX504)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
   { id: 4, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Monday", subject: "Indian Knowledge System (BIKSK501)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 5, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Monday", subject: "Machine Learning Laboratory (BCIML505)", lab_name: "M308", location_id: 46, location_name: locName(46), start_time: "02:30 PM", end_time: "04:30 PM" },
   { id: 6, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
-  { id: 7, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
+  { id: 7, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
   { id: 8, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Computer Networks (BCICN502)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
   { id: 9, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Machine Learning (BCIML503)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 10, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Tuesday", subject: "DevOps Laboratory (BCIDL506)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "02:30 PM", end_time: "04:30 PM" },
   { id: 11, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
   { id: 12, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Computer Networks (BCICN502)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
   { id: 13, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
-  { id: 14, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
+  { id: 14, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 15, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Wednesday", subject: "DevOps Laboratory (BCIDL506)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "02:30 PM", end_time: "04:30 PM" },
   { id: 16, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Thursday", subject: "Machine Learning Laboratory (BCIML505)", lab_name: "M308", location_id: 46, location_name: locName(46), start_time: "09:00 AM", end_time: "11:00 AM" },
   { id: 17, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Thursday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M510", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
@@ -189,17 +189,17 @@ export const MOCK_TIMETABLE = [
   { id: 25, semester: 5, section: "A", branch: 'AI/ML', day_of_week: "Friday", subject: "NSS/PE/YOGA", lab_name: "Sports Complex", location_id: 12, location_name: locName(12), start_time: "04:30 PM", end_time: "06:30 PM" },
   { id: 26, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Monday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
   { id: 27, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Monday", subject: "Machine Learning (BCIML503)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
-  { id: 28, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Monday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
+  { id: 28, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Monday", subject: "Cloud Computing (BCIXX504)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
   { id: 29, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Monday", subject: "Computer Networks (BCICN502)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 30, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Monday", subject: "DevOps Laboratory (BCIDL506)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "02:30 PM", end_time: "04:30 PM" },
   { id: 31, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
-  { id: 32, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
+  { id: 32, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
   { id: 33, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Computer Networks (BCICN502)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
   { id: 34, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Research Methodology and IPR (BRIPK509)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 35, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Tuesday", subject: "DevOps Laboratory (BCIDL506)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "02:30 PM", end_time: "04:30 PM" },
   { id: 36, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Machine Learning Laboratory (BCIML505)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "09:00 AM", end_time: "11:00 AM" },
   { id: 37, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
-  { id: 38, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
+  { id: 38, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cloud Computing (BCIXX504)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 39, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Machine Learning (BCIML503)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "02:30 PM", end_time: "03:30 PM" },
   { id: 40, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Computer Networks (BCICN502)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "03:30 PM", end_time: "04:30 PM" },
   { id: 41, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Thursday", subject: "DevOps Laboratory (BCIDL506)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "09:00 AM", end_time: "11:00 AM" },
@@ -214,19 +214,19 @@ export const MOCK_TIMETABLE = [
   { id: 50, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Friday", subject: "Mini Project (BCIMP507)", lab_name: "M511", location_id: 49, location_name: locName(49), start_time: "03:30 PM", end_time: "04:30 PM" },
   { id: 51, semester: 5, section: "B", branch: 'AI/ML', day_of_week: "Friday", subject: "NSS/PE/YOGA", lab_name: "Sports Complex", location_id: 12, location_name: locName(12), start_time: "04:30 PM", end_time: "06:30 PM" },
   { id: 52, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Monday", subject: "DevOps Laboratory (BCIDL506)", lab_name: "M309", location_id: 46, location_name: locName(46), start_time: "09:00 AM", end_time: "11:00 AM" },
-  { id: 53, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Monday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M509", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
+  { id: 53, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Monday", subject: "Cryptography & Network Security (BCIXX504)", lab_name: "M508", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
   { id: 54, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Monday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M509", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 55, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Monday", subject: "Computer Networks (BCICN502)", lab_name: "M515", location_id: 49, location_name: locName(49), start_time: "02:30 PM", end_time: "03:30 PM" },
   { id: 56, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Monday", subject: "Research Methodology and IPR (BRIPK509)", lab_name: "M515", location_id: 49, location_name: locName(49), start_time: "03:30 PM", end_time: "04:30 PM" },
   { id: 57, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Cryptography & Network Security (BCIXX504)", lab_name: "M508", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
-  { id: 58, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M509", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
+  { id: 58, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Cryptography & Network Security (BCIXX504)", lab_name: "M508", location_id: 49, location_name: locName(49), start_time: "10:00 AM", end_time: "11:00 AM" },
   { id: 59, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M509", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
   { id: 60, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Machine Learning (BCIML503)", lab_name: "M509", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 61, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Indian Knowledge System (BIKSK501)", lab_name: "M515", location_id: 49, location_name: locName(49), start_time: "02:30 PM", end_time: "03:30 PM" },
   { id: 62, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Tuesday", subject: "Computer Networks (BCICN502)", lab_name: "M515", location_id: 49, location_name: locName(49), start_time: "03:30 PM", end_time: "04:30 PM" },
   { id: 63, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Machine Learning Laboratory (BCIML505)", lab_name: "M308", location_id: 46, location_name: locName(46), start_time: "09:00 AM", end_time: "11:00 AM" },
   { id: 64, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cryptography & Network Security (BCIXX504)", lab_name: "M508", location_id: 49, location_name: locName(49), start_time: "11:30 AM", end_time: "12:30 PM" },
-  { id: 65, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Open Elective-1 (BCIXX508)", lab_name: "M509", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
+  { id: 65, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cryptography & Network Security (BCIXX504)", lab_name: "M508", location_id: 49, location_name: locName(49), start_time: "12:30 PM", end_time: "01:30 PM" },
   { id: 66, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Cryptography & Network Security (BCIXX504)", lab_name: "M508", location_id: 49, location_name: locName(49), start_time: "02:30 PM", end_time: "03:30 PM" },
   { id: 67, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Wednesday", subject: "Management and Engineering Economics (BMEEK501)", lab_name: "M515", location_id: 49, location_name: locName(49), start_time: "03:30 PM", end_time: "04:30 PM" },
   { id: 68, semester: 5, section: "C", branch: 'AI/ML', day_of_week: "Thursday", subject: "Machine Learning (BCIML503)", lab_name: "M515", location_id: 49, location_name: locName(49), start_time: "09:00 AM", end_time: "10:00 AM" },
@@ -312,7 +312,7 @@ export const MOCK_TIMETABLE = [
 // Sample announcements (confirm/replace with real ones) — all target
 // 5 / B / AI-ML, posted by Dr. Pramila R M. created_at staggered so
 // newest-first ordering matches the backend (created_at DESC).
-export const MOCK_HACKATHON = { location_id: 12, note: null }
+export const MOCK_HACKATHON = { location_id: 12, event_name: null, duration_hours: null, start_at: null, end_at: null, note: null }
 
 export const MOCK_CR_EMAILS = [
   { semester: 3, section: 'A', branch: 'AI/ML', email: 'vvce24cseaiml0142@vvce.ac.in' },
@@ -385,3 +385,329 @@ export const MOCK_USERS = [
 
 // Types included by GET /api/spaces in main.py.
 export const SPACE_TYPES = ['library', 'seminar_hall', 'interactive_classroom', 'laboratory', 'facility']
+
+// Which classes each faculty member teaches (mirror of backend/faculty_teaching.py)
+export const FACULTY_TEACHING = {
+  "veena.ms@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BMEEK501",
+      "subject": "Management and Engineering Economics"
+    }
+  ],
+  "gaurav.pr@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BMEEK501",
+      "subject": "Management and Engineering Economics"
+    },
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BIKSK501",
+      "subject": "Indian Knowledge System"
+    },
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BIKSK501",
+      "subject": "Indian Knowledge System"
+    }
+  ],
+  "rachana.s@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BMEEK501",
+      "subject": "Management and Engineering Economics"
+    },
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BCIOS303",
+      "subject": "Operating System"
+    }
+  ],
+  "vijay.cp@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BCICN502",
+      "subject": "Computer Networks"
+    },
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BCIDL506",
+      "subject": "DevOps Laboratory"
+    }
+  ],
+  "balarengadurai@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BCICN502",
+      "subject": "Computer Networks"
+    },
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BRIPK509",
+      "subject": "Research Methodology and IPR"
+    }
+  ],
+  "sumathi.sk@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BCICN502",
+      "subject": "Computer Networks"
+    },
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BCIWP307",
+      "subject": "Web App Development"
+    }
+  ],
+  "varshithadn@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BCIML503",
+      "subject": "Machine Learning"
+    },
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BCIML505",
+      "subject": "Machine Learning Laboratory"
+    }
+  ],
+  "pramilarm@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BCIML503",
+      "subject": "Machine Learning"
+    },
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BCIML505",
+      "subject": "Machine Learning Laboratory"
+    },
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BCIWP307",
+      "subject": "Web App Development"
+    }
+  ],
+  "lathadu@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BCIML503",
+      "subject": "Machine Learning"
+    },
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BCIML505",
+      "subject": "Machine Learning Laboratory"
+    }
+  ],
+  "shalini.ms@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "A",
+      "code": "BCIXX504",
+      "subject": "Cloud Computing"
+    }
+  ],
+  "harshithv@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BCIXX504",
+      "subject": "Cloud Computing"
+    }
+  ],
+  "rashmi.k@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BCIDL506",
+      "subject": "DevOps Laboratory"
+    },
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BCIOJ304",
+      "subject": "OOPs with Java"
+    },
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BCIJL306",
+      "subject": "Java Laboratory"
+    }
+  ],
+  "prashanthmv@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BRIPK509",
+      "subject": "Research Methodology and IPR"
+    },
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BCIDS302",
+      "subject": "Data Structures"
+    },
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BCIDL305",
+      "subject": "Data Structures Laboratory"
+    }
+  ],
+  "c.manjunath@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BRIPK509",
+      "subject": "Research Methodology and IPR"
+    }
+  ],
+  "sonalinm@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "B",
+      "code": "BIKSK501",
+      "subject": "Indian Knowledge System"
+    }
+  ],
+  "harshithc@vvce.ac.in": [
+    {
+      "semester": 5,
+      "section": "C",
+      "code": "BCIXX504",
+      "subject": "Cryptography & Network Security"
+    }
+  ],
+  "indu@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BCIDS302",
+      "subject": "Data Structures"
+    },
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BCIDL305",
+      "subject": "Data Structures Laboratory"
+    }
+  ],
+  "vignesh.tv@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BCIDS302",
+      "subject": "Data Structures"
+    },
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BCIDL305",
+      "subject": "Data Structures Laboratory"
+    }
+  ],
+  "prashanth.n@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BCIOS303",
+      "subject": "Operating System"
+    }
+  ],
+  "nidhishree@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BCIOS303",
+      "subject": "Operating System"
+    }
+  ],
+  "seemahr@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BCIOJ304",
+      "subject": "OOPs with Java"
+    },
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BCIJL306",
+      "subject": "Java Laboratory"
+    }
+  ],
+  "revathy@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BCIOJ304",
+      "subject": "OOPs with Java"
+    },
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BCIJL306",
+      "subject": "Java Laboratory"
+    }
+  ],
+  "shruthi.bs@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BCIWP307",
+      "subject": "Web App Development"
+    }
+  ],
+  "pooja.ns@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "A",
+      "code": "1BUHVK308",
+      "subject": "Universal Human Values"
+    }
+  ],
+  "gvsoumya9@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "B",
+      "code": "1BUHVK308",
+      "subject": "Universal Human Values"
+    }
+  ],
+  "mohankumarg@vvce.ac.in": [
+    {
+      "semester": 3,
+      "section": "C",
+      "code": "1BUHVK308",
+      "subject": "Universal Human Values"
+    }
+  ]
+}
+
+export const BCIXX504_GROUP_CRS = {
+  'shalini.ms@vvce.ac.in': ['vvce24cseaiml0083@vvce.ac.in', 'vvce24cseaiml0049@vvce.ac.in'],
+  'harshithv@vvce.ac.in': ['vvce24cseaiml0160@vvce.ac.in', 'vvce24cseaiml0002@vvce.ac.in'],
+  'harshithc@vvce.ac.in': ['vvce24cseaiml0115@vvce.ac.in', 'vvce24cseaiml0088@vvce.ac.in'],
+}

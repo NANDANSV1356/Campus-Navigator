@@ -117,6 +117,10 @@ class HackathonVenue(Base):
 
     id = Column(Integer, primary_key=True)
     location_id = Column(Integer, ForeignKey("locations.id"), nullable=False)
+    event_name = Column(String(120), nullable=True)
+    duration_hours = Column(Integer, nullable=True)
+    start_at = Column(DateTime, nullable=True)
+    end_at = Column(DateTime, nullable=True)
     note = Column(String(300), nullable=True)
     updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
 

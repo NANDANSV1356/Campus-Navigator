@@ -304,48 +304,8 @@ input:focus,select:focus,textarea:focus { outline:2px solid rgba(185,151,91,.35)
 .room-pill { border-radius:3px; background:#eef3f8; color:var(--college-navy); }
 .tt-tab.active { color:var(--college-navy); border-bottom-color:var(--college-gold); }
 .library-card { border-radius:4px; background:var(--college-navy); border-top:3px solid var(--college-gold); }
-/* Login backdrop: light institutional paper with subtle architectural lines,
-   a restrained navy/gold frame, and soft depth behind the card. */
-.login-wrap {
-  position:relative;
-  overflow:hidden;
-  background:
-    radial-gradient(circle at 18% 16%, rgba(185,151,91,.20), transparent 30%),
-    radial-gradient(circle at 84% 82%, rgba(11,47,85,.14), transparent 34%),
-    linear-gradient(135deg, #f7f4ec 0%, #eef3f8 46%, #e4edf5 100%);
-}
-.login-wrap::before {
-  content:'';
-  position:absolute;
-  inset:0;
-  background:
-    linear-gradient(90deg, rgba(11,47,85,.055) 1px, transparent 1px),
-    linear-gradient(rgba(11,47,85,.045) 1px, transparent 1px);
-  background-size:56px 56px;
-  mask-image:linear-gradient(135deg, rgba(0,0,0,.75), transparent 72%);
-  pointer-events:none;
-}
-.login-wrap::after {
-  content:'';
-  position:absolute;
-  width:min(58vw,760px);
-  height:min(58vw,760px);
-  right:-18vw;
-  top:-24vw;
-  border:1px solid rgba(185,151,91,.38);
-  border-radius:50%;
-  box-shadow:0 0 0 34px rgba(255,255,255,.22), 0 0 0 35px rgba(11,47,85,.07), 0 0 0 78px rgba(255,255,255,.16);
-  pointer-events:none;
-}
-.login-card {
-  position:relative;
-  z-index:1;
-  border:1px solid rgba(11,47,85,.14);
-  border-radius:6px;
-  border-top:5px solid var(--college-gold);
-  background:rgba(255,255,255,.97);
-  box-shadow:0 24px 60px rgba(11,47,85,.18), 0 4px 14px rgba(11,47,85,.08);
-}
+.login-wrap { background:linear-gradient(145deg,#eef4fb 0%,#f8fafc 58%,#eef2f7 100%); }
+.login-card { border-radius:4px; border-top:5px solid var(--college-gold); box-shadow:0 22px 55px rgba(0,0,0,.28); }
 .login-card h1 { font-family:Georgia,'Times New Roman',serif; color:var(--college-navy); }
 .login-eyebrow { color:#8a6d35; }
 
@@ -409,3 +369,10 @@ input:focus,select:focus,textarea:focus { outline:2px solid rgba(185,151,91,.35)
   .college-logo { width:52px; height:52px; }
   .map-card { padding:16px; }
 }
+
+/* Hackathon venue card form: clean 2-column grid */
+.hack-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; align-items: end; }
+.hack-form label { margin: 0; }
+.hack-form input, .hack-form select { width: 100%; box-sizing: border-box; }
+.hack-form .hack-wide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .hack-form { grid-template-columns: 1fr; } }

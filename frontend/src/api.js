@@ -16,7 +16,9 @@
 //    client also falls back to mock for that call and switches mode.
 //
 // To use the real backend: frontend/.env with
-//   VITE_API_URL=http://localhost:8000
+//   VITE_API_URL=   (empty = same-origin /api via the Vite proxy;
+//                    works on localhost and through ngrok - never
+//                    http://localhost:8000, that breaks phone/ngrok use)
 //   VITE_USE_MOCK=false
 // then restart `npm run dev`.
 
@@ -165,10 +167,10 @@ export const api = {
       () => mock.getHackathon(),
     ),
 
-  setHackathonVenue: (locationId, note) =>
+  setHackathonVenue: (locationId, note, eventName, durationHours, startAt, endAt) =>
     dispatch(
-      () => request('/api/hackathon/venue', { method: 'POST', body: JSON.stringify({ location_id: locationId, note }) }),
-      () => mock.setHackathonVenue(getToken(), locationId, note),
+      () => request('/api/hackathon/venue', { method: 'POST', body: JSON.stringify({ location_id: locationId, note, event_name: eventName, duration_hours: durationHours, start_at: startAt, end_at: endAt }) }),
+      () => mock.setHackathonVenue(getToken(), locationId, note, eventName, durationHours, startAt, endAt),
     ),
 
   // First-login reset: the backend stores only a PBKDF2 hash of the new
@@ -220,6 +222,12 @@ export const api = {
     dispatch(
       () => request(`/api/timetable${qs({ semester, section, day, branch })}`),
       () => mock.timetable({ semester, section, day, branch }),
+    ),
+
+  myClasses: () =>
+    dispatch(
+      () => request('/api/my-classes'),
+      () => mock.myClasses(getToken()),
     ),
 
   announcements: ({ semester, section, branch } = {}) =>

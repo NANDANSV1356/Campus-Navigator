@@ -76,9 +76,24 @@ export default function HackathonPage() {
       </header>
       <main className="container">
         <div className="card visitor-hero">
-          <h1>Hackathon at VVCE</h1>
+          <h1>{venueInfo?.event_name || 'Hackathon at VVCE'}</h1>
           <p className="muted">Find the venue and essential places on campus.</p>
-          {venue && (
+          {venueInfo?.duration_hours && venueInfo?.event_status !== 'ended' && (
+            <p><span className="badge">Duration: {venueInfo.duration_hours} hours{venueInfo.duration_hours === 24 ? ' (1 day)' : venueInfo.duration_hours === 48 ? ' (2 days)' : ''}</span></p>
+          )}
+          {venueInfo?.event_status === 'upcoming' && venueInfo?.start_at && (
+            <p className="muted">Starts: {new Date(venueInfo.start_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          )}
+          {venueInfo?.event_status === 'live' && venueInfo?.end_at && (
+            <p><span className="badge">Live now</span> <span className="muted small">Ends: {new Date(venueInfo.end_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span></p>
+          )}
+          {venueInfo?.event_status === 'ended' && (
+            <div className="venue-card">
+              <h3>This hackathon has ended</h3>
+              <p className="muted">Thank you for visiting VVCE. The next hackathon will be announced here.</p>
+            </div>
+          )}
+          {venue && venueInfo?.event_status !== 'ended' && (
             <div className="venue-card">
               <h3>Venue: {venue.name}</h3>
               {venueInfo?.note && <p>{venueInfo.note}</p>}
